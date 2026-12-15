@@ -1,19 +1,21 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-br" data-theme="escuro">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Idioma: decidido aqui, antes de a página aparecer, para quem
-     chega em inglês não ver o português piscar. Ordem: ?lang=en|pt no
-     link > escolha salva no botão PT/EN > idioma do navegador (qualquer
-     um que não seja português vê em inglês). Robôs de busca ficam no
-     português. Os textos em inglês ficam no HTML ao lado do português,
-     em spans com data-lang="pt" / data-lang="en"; o style.css esconde a
-     língua que não vale. Mudou um texto em português? Mude o inglês ao lado. -->
+    <!-- Idioma e tema: decididos aqui, antes de a página aparecer, para não
+     piscar. Idioma: ?lang=en|pt no link > escolha salva no botão PT/EN >
+     idioma do navegador (quem não fala português vê em inglês; robôs de
+     busca ficam no português). Os textos em inglês ficam no HTML ao lado
+     do português, em spans com data-lang="pt" / data-lang="en"; o
+     style.css esconde a língua que não vale. Mudou um texto em português?
+     Mude o inglês ao lado. Tema: escuro, a não ser que a pessoa tenha
+     escolhido o claro no botão da lua. -->
     <script>
         (function () {
+            var raiz = document.documentElement;
             var idioma = new URLSearchParams(location.search).get("lang");
             if (idioma !== "en" && idioma !== "pt") {
                 try { idioma = localStorage.getItem("idioma"); } catch (e) { idioma = null; }
@@ -25,7 +27,11 @@
                 var robo = /bot|crawl|spider|slurp/i.test(navigator.userAgent);
                 idioma = falaPortugues || robo ? "pt" : "en";
             }
-            document.documentElement.lang = idioma === "en" ? "en" : "pt-br";
+            raiz.lang = idioma === "en" ? "en" : "pt-br";
+
+            var tema = null;
+            try { tema = localStorage.getItem("tema"); } catch (e) { tema = null; }
+            raiz.setAttribute("data-theme", tema === "claro" ? "claro" : "escuro");
         })();
     </script>
 
@@ -57,11 +63,16 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta name="theme-color" content="#0a0a0b">
 
+    <!-- Archivo (títulos), Outfit (texto), Space Mono (rótulos e datas) e
+     Kalam (os trechos "escritos à mão" em dourado) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100..125,500..900;1,100..125,300..900&family=Kalam:wght@300;400&family=Outfit:wght@300..700&family=Space+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
+    <link rel="modulepreload" href="vendor/three.module.min.js">
 </head>
 
 <body>
@@ -69,161 +80,371 @@
     <a class="skip-link" href="#conteudo"><span data-lang="pt">Pular para o conteúdo</span><span
             data-lang="en">Skip to content</span></a>
 
-    <header class="site-header" id="topo">
-        <a class="brand" href="#topo" aria-label="Guilherme Rezende de Sá | início"
+    <!-- ============================================================
+         TOPO: marca, e-mail, menu, idioma e tema
+         ============================================================ -->
+    <header class="topo">
+        <a class="marca" href="#inicio" aria-label="Guilherme Rezende de Sá | início"
             data-en-aria-label="Guilherme Rezende de Sá | home">
-            <img class="brand-mark" src="logo-gr.png" alt="" width="30" height="33">
-            <span class="brand-name">Guilherme Rezende de Sá</span>
+            <img class="marca-logo" src="logo-gr.png" alt="" width="26" height="29">
+            <span class="marca-nome">GUILHERME</span>
         </a>
 
-        <div class="header-actions">
-            <div class="lang-switch" role="group" aria-label="Idioma / Language">
-                <!-- Globo: deixa claro que o seletor é de idioma -->
-                <svg class="lang-icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"
-                    focusable="false">
-                    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="9.5" />
-                        <path
-                            d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5c-2.6-2.8-3.9-6-3.9-9.5s1.3-6.7 3.9-9.5z" />
-                    </g>
-                </svg>
+        <a class="topo-email"
+            href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=guilhermerezende00@gmail.com"
+            target="_blank" rel="noopener">guilhermerezende00@gmail.com</a>
+
+        <nav class="menu" id="menu" aria-label="Seções" data-en-aria-label="Sections">
+            <a href="#sobre" data-secao="sobre"><span data-lang="pt">Sobre</span><span
+                    data-lang="en">About</span></a>
+            <a href="#o-que-eu-faco" data-secao="o-que-eu-faco"><span data-lang="pt">O que eu faço</span><span
+                    data-lang="en">What I do</span></a>
+            <a href="#projetos" data-secao="projetos"><span data-lang="pt">Projetos</span><span
+                    data-lang="en">Projects</span></a>
+            <a href="#contato" data-secao="contato"><span data-lang="pt">Contato</span><span
+                    data-lang="en">Contact</span></a>
+            <a class="menu-email"
+                href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=guilhermerezende00@gmail.com"
+                target="_blank" rel="noopener">guilhermerezende00@gmail.com</a>
+        </nav>
+
+        <div class="topo-acoes">
+            <div class="idioma" role="group" aria-label="Idioma / Language">
                 <button type="button" data-set-lang="pt" lang="pt-br" title="Ver o site em português"
                     aria-label="Português">PT</button>
                 <button type="button" data-set-lang="en" lang="en" title="View the site in English"
                     aria-label="English">EN</button>
             </div>
 
-            <nav class="site-social" aria-label="Redes sociais" data-en-aria-label="Social media">
-                <a href="https://wa.me/5531999224466" target="_blank" rel="noopener" aria-label="WhatsApp">
-                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <button type="button" class="tema" aria-label="Mudar para o tema claro"
+                data-en-aria-label="Switch to light theme">
+                <svg class="tema-lua" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                    <path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="none"
+                        stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                </svg>
+                <svg class="tema-sol" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                        <circle cx="12" cy="12" r="4.2" />
                         <path
-                            d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
-                    </svg>
-                </a>
-                <a href="https://www.linkedin.com/in/guilhermerezendesa/" target="_blank" rel="noopener"
-                    aria-label="LinkedIn">
-                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-                        <path
-                            d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-                    </svg>
-                </a>
-                <a href="https://github.com/guilhermerezende-hub" target="_blank" rel="noopener" aria-label="GitHub">
-                    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" focusable="false">
-                        <path
-                            d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
-                    </svg>
-                </a>
-            </nav>
+                            d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
+                    </g>
+                </svg>
+            </button>
+
+            <button type="button" class="menu-botao" aria-expanded="false" aria-controls="menu"
+                aria-label="Abrir menu" data-en-aria-label="Open menu">
+                <span></span><span></span>
+            </button>
         </div>
     </header>
 
+    <!-- Redes fixas no canto esquerdo (somem no celular: estão no Contato) -->
+    <nav class="trilho" aria-label="Redes sociais" data-en-aria-label="Social media">
+        <a href="https://github.com/guilhermerezende-hub" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg aria-hidden="true" focusable="false"><use href="#ico-github" /></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/guilhermerezendesa/" target="_blank" rel="noopener"
+            aria-label="LinkedIn">
+            <svg aria-hidden="true" focusable="false"><use href="#ico-linkedin" /></svg>
+        </a>
+        <a href="https://wa.me/5531999224466" target="_blank" rel="noopener" aria-label="WhatsApp">
+            <svg aria-hidden="true" focusable="false"><use href="#ico-whatsapp" /></svg>
+        </a>
+        <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=guilhermerezende00@gmail.com"
+            target="_blank" rel="noopener" aria-label="E-mail" data-en-aria-label="Email">
+            <svg aria-hidden="true" focusable="false"><use href="#ico-email" /></svg>
+        </a>
+    </nav>
+
     <main id="conteudo">
 
-        <section class="hero">
-            <div class="hero-grid" aria-hidden="true"></div>
-            <div class="hero-glow" aria-hidden="true"></div>
+        <!-- ============================================================
+             INTRO: o boneco fica parado num palco "grudado" na tela
+             (position: sticky) enquanto a home e o Sobre passam por cima.
+             O boneco.js desliza ele para a esquerda conforme a rolagem.
+             ============================================================ -->
+        <div class="intro" id="inicio">
+            <div class="intro-palco palco" aria-hidden="true">
+                <canvas id="cena-busto"></canvas>
+                <!-- Sem WebGL: a foto ocupa o lugar do boneco -->
+                <img class="foto-reserva" src="guilherme-rezende.jpg" alt="" width="560" height="700"
+                    decoding="async">
+            </div>
 
-            <div class="hero-inner">
-                <div class="hero-text">
+            <section class="hero">
+                <div class="hero-ola">
+                    <p class="mao"><span data-lang="pt">Olá! Eu sou</span><span data-lang="en">Hi! I'm</span></p>
+                    <h1>Guilherme</h1>
+                </div>
+                <div class="hero-cargo">
+                    <p class="mao">javascript · react · supabase · docker</p>
+                    <p class="cargo">Full-stack<br>Developer</p>
+                </div>
+            </section>
 
-                    <h1>
-                        <span data-lang="pt">Eu sou o Guilherme, desenvolvedor <em>full-stack</em></span>
-                        <span data-lang="en">I'm Guilherme, a <em>full-stack</em> developer</span>
-                    </h1>
+            <section class="sobre" id="sobre">
+                <div class="sobre-fixo">
+                    <div class="sobre-texto">
+                        <h2 class="mao"><span data-lang="pt">Sobre mim</span><span data-lang="en">About me</span></h2>
 
-
-                    <div class="hero-actions">
-
-                        <a class="btn btn-ghost" href="#projetos"><span data-lang="pt">Ver projetos</span><span
-                                data-lang="en">View projects</span></a>
+                        <!-- Cada palavra acende conforme a rolagem (java.js).
+                         Os selos de empresa contam como uma palavra só. -->
+                        <p class="palavras" data-lang="pt">Sou desenvolvedor full-stack e atuo como desenvolvedor
+                            de sistemas na <span class="selo"><img src="logos/financial-experts.png" alt="Financial Experts"
+                                    width="97" height="36"></span>, a maior escola de finanças para jovens do Brasil,
+                            onde criei de forma autoral os sistemas usados por alunos, professores e equipe. Também
+                            desenvolvi os sistemas da <span class="selo"><img src="logos/veriseal.png" alt="VeriSeal"
+                                    width="142" height="36"></span> e sites para clínicas, consultórios, uma
+                            construtora e uma edtech. Trabalho do front-end ao deploy: interfaces em JavaScript puro,
+                            React e Tailwind, back-end com Supabase, Edge Functions e Docker, e APIs REST documentadas
+                            no Swagger. Meu perfil é analítico, com foco em eficiência, organização e soluções
+                            práticas.</p>
+                        <p class="palavras" data-lang="en">I'm a full-stack developer working as a systems developer
+                            at <span class="selo"><img src="logos/financial-experts.png" alt="Financial Experts"
+                                    width="97" height="36"></span>, the largest finance school for young people in
+                            Brazil, where I built, entirely on my own, the systems used by students, teachers and
+                            staff. I also built the systems for <span class="selo"><img src="logos/veriseal.png"
+                                    alt="VeriSeal" width="142" height="36"></span> and websites for clinics, a dental
+                            practice, a construction company and an edtech. I work from front end to deploy:
+                            interfaces in vanilla JavaScript, React and Tailwind, back ends with Supabase, Edge
+                            Functions and Docker, and REST APIs documented in Swagger. My profile is analytical,
+                            focused on efficiency, organization and practical solutions.</p>
                     </div>
+                </div>
+            </section>
+        </div>
 
-                    <p class="hero-note">
-                        <span data-lang="pt">Está contratando para o seu time?
-                            <a href="https://www.linkedin.com/in/guilhermerezendesa/" target="_blank" rel="noopener">Veja
-                                minha trajetória no LinkedIn</a></span>
-                        <span data-lang="en">Hiring for your team?
-                            <a href="https://www.linkedin.com/in/guilhermerezendesa/" target="_blank" rel="noopener">See
-                                my background on LinkedIn</a></span>
-                    </p>
+        <!-- ============================================================
+             O QUE EU FAÇO: o boneco entra, senta e trabalha na mesa
+             ============================================================ -->
+        <section class="faco" id="o-que-eu-faco">
+            <div class="faco-palco palco" aria-hidden="true">
+                <canvas id="cena-mesa"></canvas>
+            </div>
+
+            <h2 class="faco-titulo">
+                <span data-lang="pt">O <em>que</em><br>eu <span class="ouro">faço</span></span>
+                <span data-lang="en">What <em>I</em><br><span class="ouro">do</span></span>
+            </h2>
+
+            <div class="sanfona">
+                <div class="sanfona-item aberto">
+                    <h3>
+                        <button type="button" class="sanfona-botao" aria-expanded="true" aria-controls="faco-1"
+                            id="faco-1-titulo">
+                            <span><span data-lang="pt">Front-end &amp; interfaces</span><span data-lang="en">Front end
+                                    &amp; interfaces</span></span>
+                            <i class="sanfona-seta" aria-hidden="true"></i>
+                        </button>
+                    </h3>
+                    <div class="sanfona-corpo" id="faco-1" role="region" aria-labelledby="faco-1-titulo">
+                        <div>
+                            <p class="rotulo"><span data-lang="pt">Descrição</span><span
+                                    data-lang="en">Description</span></p>
+                            <p>
+                                <span data-lang="pt">Interfaces rápidas e responsivas, do layout ao ar: sistemas web em
+                                    JavaScript puro, sem framework e sem build, e projetos em React com Tailwind CSS.
+                                    Gráficos em SVG feitos do zero, tema claro e escuro e cenas 3D em WebGL com
+                                    Three.js.</span>
+                                <span data-lang="en">Fast, responsive interfaces, from layout to launch: web systems in
+                                    vanilla JavaScript, with no framework and no build step, and projects in React with
+                                    Tailwind CSS. SVG charts built from scratch, light and dark themes, and 3D scenes in
+                                    WebGL with Three.js.</span>
+                            </p>
+                            <p class="rotulo"><span data-lang="pt">Skills &amp; ferramentas</span><span
+                                    data-lang="en">Skills &amp; tools</span></p>
+                            <ul class="etiquetas">
+                                <li>HTML</li>
+                                <li>CSS</li>
+                                <li>JavaScript</li>
+                                <li>React</li>
+                                <li>Tailwind CSS</li>
+                                <li>Three.js</li>
+                                <li>Figma</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
 
-                <figure class="hero-photo">
-                    <div class="hero-photo-frame">
-                        <img src="guilherme-rezende.jpg" alt="Guilherme Rezende de Sá" width="560" height="700"
-                            fetchpriority="high">
+                <div class="sanfona-item">
+                    <h3>
+                        <button type="button" class="sanfona-botao" aria-expanded="false" aria-controls="faco-2"
+                            id="faco-2-titulo">
+                            <span><span data-lang="pt">Back-end &amp; dados</span><span data-lang="en">Back end &amp;
+                                    data</span></span>
+                            <i class="sanfona-seta" aria-hidden="true"></i>
+                        </button>
+                    </h3>
+                    <div class="sanfona-corpo" id="faco-2" role="region" aria-labelledby="faco-2-titulo">
+                        <div>
+                            <p class="rotulo"><span data-lang="pt">Descrição</span><span
+                                    data-lang="en">Description</span></p>
+                            <p>
+                                <span data-lang="pt">Bancos PostgreSQL no Supabase com autenticação e Row Level
+                                    Security, Edge Functions para rotinas no servidor e APIs REST documentadas e
+                                    testadas no Swagger. Um banco único pode atender vários sistemas com o mesmo login,
+                                    e a modelagem fica em MySQL quando o projeto pede.</span>
+                                <span data-lang="en">PostgreSQL databases on Supabase with authentication and Row Level
+                                    Security, Edge Functions for server-side routines and REST APIs documented and
+                                    tested in Swagger. A single database can serve several systems with one login, and
+                                    I model in MySQL when the project calls for it.</span>
+                            </p>
+                            <p class="rotulo"><span data-lang="pt">Skills &amp; ferramentas</span><span
+                                    data-lang="en">Skills &amp; tools</span></p>
+                            <ul class="etiquetas">
+                                <li>Supabase</li>
+                                <li>PostgreSQL</li>
+                                <li>SQL</li>
+                                <li>Edge Functions</li>
+                                <li><span data-lang="pt">APIs REST</span><span data-lang="en">REST APIs</span></li>
+                                <li>Swagger</li>
+                                <li>MySQL</li>
+                                <li>DBeaver</li>
+                            </ul>
+                        </div>
                     </div>
-                </figure>
+                </div>
 
-                <div class="hero-clients">
-                    <p id="clientes-titulo"><span data-lang="pt">Empresas que confiam no meu trabalho</span><span
-                            data-lang="en">Companies that trust my work</span></p>
-                    <div class="logos" role="region" aria-labelledby="clientes-titulo" tabindex="0">
-                        <ul class="logos-faixa">
-                            <li><img src="logos/financial-experts.png" alt="Financial Experts" width="129" height="48"
-                                    decoding="async"></li>
-                            <li><img src="logos/veriseal.png" alt="VeriSeal" width="190" height="48" decoding="async">
-                            </li>
-                            <li><img src="logos/seven.png" alt="Seven Incorporadora e Construtora" width="111"
-                                    height="48" decoding="async"></li>
-                            <li><img src="logos/new-edtech.png" alt="New Edtech" width="120" height="48"
-                                    decoding="async"></li>
-                            <li><img src="logos/bs-fisio.png" alt="BS Físio" width="71" height="48" decoding="async">
-                            </li>
-                            <li><img src="logos/dr-igor.png" alt="Dr. Igor Nascimento" width="129" height="48"
-                                    decoding="async"></li>
-                            <li><img src="logos/priscilla-rezende.png" alt="Priscilla Rezende" width="154" height="48"
-                                    decoding="async"></li>
-                            <li><img src="logos/visual-code-devs.png" alt="Visual Code Devs" width="151" height="48"
-                                    decoding="async"></li>
-                            <li><img src="logos/sello.png" alt="Sello" width="109" height="48" decoding="async"></li>
-                            <li><img src="logos/simply-sun.png" alt="Simply Sun Energia Renovável" width="137"
-                                    height="48" decoding="async"></li>
-                            <li><img src="logos/bio-health-center.png" alt="Bio Health Center" width="87" height="48"
-                                    decoding="async"></li>
-                            <li><img src="logos/pin.png" alt="PIN Soluções Digitais" width="66" height="48"
-                                    decoding="async"></li>
-                            <li><img src="logos/despachantes-mentor.png" alt="Despachantes Mentor" width="224"
-                                    height="48" decoding="async"></li>
-                        </ul>
-                        <!-- Cópia da faixa para o loop não ter emenda (o java.js cria
-                     uma terceira). Leitores de tela ignoram. -->
-                        <ul class="logos-faixa" aria-hidden="true">
-                            <li><img src="logos/financial-experts.png" alt="" width="129" height="48" decoding="async">
-                            </li>
-                            <li><img src="logos/veriseal.png" alt="" width="190" height="48" decoding="async"></li>
-                            <li><img src="logos/seven.png" alt="" width="111" height="48" decoding="async"></li>
-                            <li><img src="logos/new-edtech.png" alt="" width="120" height="48" decoding="async"></li>
-                            <li><img src="logos/bs-fisio.png" alt="" width="71" height="48" decoding="async"></li>
-                            <li><img src="logos/dr-igor.png" alt="" width="129" height="48" decoding="async"></li>
-                            <li><img src="logos/priscilla-rezende.png" alt="" width="154" height="48" decoding="async">
-                            </li>
-                            <li><img src="logos/visual-code-devs.png" alt="" width="151" height="48" decoding="async">
-                            </li>
-                            <li><img src="logos/sello.png" alt="" width="109" height="48" decoding="async"></li>
-                            <li><img src="logos/simply-sun.png" alt="" width="137" height="48" decoding="async"></li>
-                            <li><img src="logos/bio-health-center.png" alt="" width="87" height="48" decoding="async">
-                            </li>
-                            <li><img src="logos/pin.png" alt="" width="66" height="48" decoding="async"></li>
-                            <li><img src="logos/despachantes-mentor.png" alt="" width="224" height="48"
-                                    decoding="async"></li>
-                        </ul>
+                <div class="sanfona-item">
+                    <h3>
+                        <button type="button" class="sanfona-botao" aria-expanded="false" aria-controls="faco-3"
+                            id="faco-3-titulo">
+                            <span><span data-lang="pt">Infra, deploy &amp; sites</span><span data-lang="en">Infra,
+                                    deploy &amp; websites</span></span>
+                            <i class="sanfona-seta" aria-hidden="true"></i>
+                        </button>
+                    </h3>
+                    <div class="sanfona-corpo" id="faco-3" role="region" aria-labelledby="faco-3-titulo">
+                        <div>
+                            <p class="rotulo"><span data-lang="pt">Descrição</span><span
+                                    data-lang="en">Description</span></p>
+                            <p>
+                                <span data-lang="pt">Do código ao ar: ambientes isolados com Docker, deploy na Vercel e
+                                    em hospedagens com cPanel, versionamento no GitHub e no GitLab, e sites em WordPress
+                                    e Elementor. Trabalho em Windows, Linux e macOS, com o Claude Code no fluxo de
+                                    trabalho diário.</span>
+                                <span data-lang="en">From code to production: isolated environments with Docker,
+                                    deploys on Vercel and cPanel hosting, version control on GitHub and GitLab, and
+                                    websites in WordPress and Elementor. I work across Windows, Linux and macOS, with
+                                    Claude Code in my daily workflow.</span>
+                            </p>
+                            <p class="rotulo"><span data-lang="pt">Skills &amp; ferramentas</span><span
+                                    data-lang="en">Skills &amp; tools</span></p>
+                            <ul class="etiquetas">
+                                <li>Docker</li>
+                                <li>Vercel</li>
+                                <li>GitHub</li>
+                                <li>GitLab</li>
+                                <li>WordPress</li>
+                                <li>Elementor</li>
+                                <li>Linux</li>
+                                <li>Claude Code</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="section" id="projetos">
-            <div class="section-head reveal">
-                <h2><span data-lang="pt">Projetos entregues</span><span data-lang="en">Delivered projects</span></h2>
-                <p>
-                    <span data-lang="pt">Todos os projetos autorais, que estão sendo utilizados por empresas reais.</span>
-                    <span data-lang="en">All built by me from scratch and in use by real companies.</span>
-                </p>
-            </div>
+        <!-- ============================================================
+             CARREIRA: a linha do tempo acende o item que está no meio
+             da tela. Os números grandes contam os projetos de cada
+             grupo lá embaixo (java.js), então se ajustam sozinhos.
+             ============================================================ -->
+        <section class="carreira" id="carreira">
+            <h2 class="carreira-titulo reveal">
+                <span data-lang="pt">Minha carreira <em class="mao">&amp;</em><br>experiência</span>
+                <span data-lang="en">My career <em class="mao">&amp;</em><br>experience</span>
+            </h2>
 
-            <div class="group-head reveal" id="sistemas">
+            <ol class="linha-tempo">
+                <li class="marco ativo">
+                    <div class="marco-cargo">
+                        <h3><span data-lang="pt">Desenvolvedor de Sistemas</span><span data-lang="en">Systems
+                                Developer</span> <span class="atual"><span data-lang="pt">Atual</span><span
+                                    data-lang="en">Current</span></span></h3>
+                        <ul class="selos">
+                            <li class="selo"><img src="logos/financial-experts.png" alt="Financial Experts" width="65"
+                                    height="24"></li>
+                        </ul>
+                    </div>
+                    <p class="marco-numero"><b data-contar-grupo="sistemas">8</b>
+                        <span data-lang="pt">sistemas</span><span data-lang="en">systems</span></p>
+                    <span class="marco-linha" aria-hidden="true"></span>
+                    <p class="marco-texto">
+                        <span data-lang="pt">Desenvolvo de forma autoral os sistemas da maior escola de finanças para
+                            jovens do Brasil: gestão de alunos e turmas, portal com login único, gestão de reuniões,
+                            calculadoras e simuladores financeiros, todos em uso pela equipe e pelos alunos.</span>
+                        <span data-lang="en">I build, entirely on my own, the systems of Brazil's largest finance
+                            school for young people: student and class management, a single sign-on portal, meeting
+                            management, calculators and financial simulators, all in use by staff and students.</span>
+                    </p>
+                </li>
+
+                <li class="marco">
+                    <div class="marco-cargo">
+                        <h3><span data-lang="pt">Desenvolvedor Web</span><span data-lang="en">Web Developer</span>
+                        </h3>
+                        <ul class="selos">
+                            <li class="selo"><img src="logos/veriseal.png" alt="VeriSeal" width="95" height="24"></li>
+                        </ul>
+                    </div>
+                    <p class="marco-numero"><b data-contar-grupo="veriseal">2</b>
+                        <span data-lang="pt">sistemas</span><span data-lang="en">systems</span></p>
+                    <span class="marco-linha" aria-hidden="true"></span>
+                    <p class="marco-texto">
+                        <span data-lang="pt">Landing page com uma garrafa 3D em WebGL que conta a história do lacre com
+                            chip NFC conforme a rolagem, e uma loja de delivery de destilados com checkout e
+                            verificação do lacre pelo celular.</span>
+                        <span data-lang="en">A landing page with a WebGL 3D bottle that tells the story of the
+                            NFC-chip seal as you scroll, and a spirits delivery store with checkout and seal
+                            verification by phone.</span>
+                    </p>
+                </li>
+
+                <li class="marco">
+                    <div class="marco-cargo">
+                        <h3><span data-lang="pt">Desenvolvedor Web Freelancer</span><span data-lang="en">Freelance Web
+                                Developer</span></h3>
+                        <ul class="selos">
+                            <li class="selo"><img src="logos/bs-fisio.png" alt="BS Físio" width="36" height="24"></li>
+                            <li class="selo"><img src="logos/seven.png" alt="Seven Incorporadora e Construtora"
+                                    width="56" height="24"></li>
+                            <li class="selo"><img src="logos/new-edtech.png" alt="New Edtech" width="60" height="24">
+                            </li>
+                            <li class="selo"><img src="logos/dr-igor.png" alt="Dr. Igor Nascimento" width="65"
+                                    height="24"></li>
+                            <li class="selo"><img src="logos/priscilla-rezende.png" alt="Priscilla Rezende" width="77"
+                                    height="24"></li>
+                        </ul>
+                    </div>
+                    <p class="marco-numero"><b data-contar-grupo="sites">5</b>
+                        <span data-lang="pt">sites</span><span data-lang="en">websites</span></p>
+                    <span class="marco-linha" aria-hidden="true"></span>
+                    <p class="marco-texto">
+                        <span data-lang="pt">Sites para clínicas, consultórios, uma construtora e uma edtech, do layout
+                            à publicação e à hospedagem, sempre deixando o caminho até o contato o mais curto
+                            possível.</span>
+                        <span data-lang="en">Websites for clinics, a dental practice, a construction company and an
+                            edtech, from layout to launch and hosting, always keeping the path to contact as short as
+                            possible.</span>
+                    </p>
+                </li>
+            </ol>
+        </section>
+
+        <!-- ============================================================
+             PROJETOS
+             ============================================================ -->
+        <section class="projetos" id="projetos">
+            <h2 class="projetos-titulo reveal"><span data-lang="pt">Meus <em class="mao">Projetos</em></span><span
+                    data-lang="en">My <em class="mao">Projects</em></span></h2>
+            <p class="projetos-intro reveal">
+                <span data-lang="pt">Todos os projetos autorais, que estão sendo utilizados por empresas reais.</span>
+                <span data-lang="en">All built by me from scratch and in use by real companies.</span>
+            </p>
+
+            <div class="grupo reveal" id="sistemas">
                 <div>
                     <h3><span data-lang="pt">Sistemas Financial Experts</span><span data-lang="en">Financial Experts
                             Systems</span></h3>
@@ -236,319 +457,485 @@
                             autoral.</span><span data-lang="en">Below are some of the systems I built entirely on my
                             own.</span></p>
                 </div>
-                <span class="group-count"></span>
+                <span class="grupo-contador"></span>
             </div>
 
-            <div class="projects">
+            <div class="cartoes">
 
-                <article class="card reveal">
-                    <div class="card-media">
-                        <video src="Sistema de presença vídeo.mp4" muted loop playsinline controls preload="metadata"
+                <article class="projeto reveal">
+                    <div class="projeto-midia">
+                        <video src="Sistema de presença vídeo.mp4" muted loop playsinline preload="metadata"
                             aria-label="Demonstração do Sistema de Presença"
                             data-en-aria-label="Attendance System demo"></video>
+                        <span class="projeto-selo"><span data-lang="pt">Em uso</span><span data-lang="en">In
+                                use</span></span>
+                        <button type="button" class="projeto-ampliar" aria-label="Ver o vídeo em tela cheia"
+                            data-en-aria-label="Watch the video in full screen"><svg aria-hidden="true"
+                                focusable="false"><use href="#ico-ampliar" /></svg></button>
                     </div>
-                    <div class="card-body">
-                        <p class="card-index">01</p>
+                    <div class="projeto-corpo">
+                        <p class="projeto-meta">01 · Financial Experts</p>
                         <h3><span data-lang="pt">Sistema de Gestão</span><span data-lang="en">Management System</span></h3>
-                        <p>
+                        <p class="projeto-sub mao"><span data-lang="pt">Gestão de alunos · Dashboards</span><span
+                                data-lang="en">Student management · Dashboards</span></p>
+                        <p class="projeto-desc">
                             <span data-lang="pt">Plataforma web que a equipe da Financial Experts usa para
-                            gerenciar cursos, turmas e alunos, fazer a chamada e acompanhar
-                            frequência, evasão e conversão em relatórios e dashboards de
-                            métricas. Também tem um módulo público de reposição de aulas, em
-                            que o aluno escolhe um novo horário por um link, sem precisar de
-                            login.</span>
+                                gerenciar cursos, turmas e alunos, fazer a chamada e acompanhar
+                                frequência, evasão e conversão em relatórios e dashboards de
+                                métricas. Também tem um módulo público de reposição de aulas, em
+                                que o aluno escolhe um novo horário por um link, sem precisar de
+                                login.</span>
                             <span data-lang="en">Web platform the Financial Experts team uses to
-                            manage courses, classes and students, take attendance, and track
-                            attendance, dropout and conversion through reports and metrics
-                            dashboards. It also has a public make-up class module, where
-                            students pick a new time slot through a link, with no login
-                            required.</span>
+                                manage courses, classes and students, take attendance, and track
+                                attendance, dropout and conversion through reports and metrics
+                                dashboards. It also has a public make-up class module, where
+                                students pick a new time slot through a link, with no login
+                                required.</span>
                         </p>
-                        <p>
-                            <span data-lang="pt"><strong>Tecnologias:</strong> HTML, CSS e JavaScript puro (ES
-                            Modules, sem framework e sem build), com Supabase (PostgreSQL,
-                            Auth e Row Level Security) no back-end, SheetJS para importar e
-                            exportar planilhas Excel, gráficos em SVG e deploy na Vercel.</span>
-                            <span data-lang="en"><strong>Tech stack:</strong> vanilla HTML, CSS and
-                            JavaScript (ES Modules, no framework, no build step), with Supabase
-                            (PostgreSQL, Auth and Row Level Security) on the back end, SheetJS
-                            to import and export Excel spreadsheets, SVG charts and deployment
-                            on Vercel.</span>
-                        </p>
-                        <span class="card-tag"><span data-lang="pt">Gestão de alunos</span><span
-                                data-lang="en">Student management</span></span>
+                        <details class="projeto-mais">
+                            <summary><span data-lang="pt">Ver detalhes</span><span data-lang="en">More
+                                    details</span></summary>
+                            <p>
+                                <span data-lang="pt"><strong>Tecnologias:</strong> HTML, CSS e JavaScript puro (ES
+                                    Modules, sem framework e sem build), com Supabase (PostgreSQL,
+                                    Auth e Row Level Security) no back-end, SheetJS para importar e
+                                    exportar planilhas Excel, gráficos em SVG e deploy na Vercel.</span>
+                                <span data-lang="en"><strong>Tech stack:</strong> vanilla HTML, CSS and
+                                    JavaScript (ES Modules, no framework, no build step), with Supabase
+                                    (PostgreSQL, Auth and Row Level Security) on the back end, SheetJS
+                                    to import and export Excel spreadsheets, SVG charts and deployment
+                                    on Vercel.</span>
+                            </p>
+                        </details>
+                        <div class="projeto-tec">
+                            <p class="rotulo"><span data-lang="pt">Tecnologias</span><span
+                                    data-lang="en">Technologies</span></p>
+                            <ul>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-html" /></svg>HTML</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-css" /></svg>CSS</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-javascript" /></svg>JavaScript</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-supabase" /></svg>Supabase</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-postgresql" /></svg>PostgreSQL</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-planilha" /></svg>SheetJS</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-vercel" /></svg>Vercel</li>
+                            </ul>
+                        </div>
                     </div>
                 </article>
 
-                <article class="card reveal">
-                    <div class="card-media">
-                        <video src="Fluxo de Caixa video.mp4" muted loop playsinline controls preload="metadata"
+                <article class="projeto reveal">
+                    <div class="projeto-midia">
+                        <video src="Fluxo de Caixa video.mp4" muted loop playsinline preload="metadata"
                             aria-label="Demonstração do Meu Fluxo de Caixa"
                             data-en-aria-label="My Cash Flow demo"></video>
+                        <span class="projeto-selo"><span data-lang="pt">Em uso</span><span data-lang="en">In
+                                use</span></span>
+                        <button type="button" class="projeto-ampliar" aria-label="Ver o vídeo em tela cheia"
+                            data-en-aria-label="Watch the video in full screen"><svg aria-hidden="true"
+                                focusable="false"><use href="#ico-ampliar" /></svg></button>
                     </div>
-                    <div class="card-body">
-                        <p class="card-index">02</p>
+                    <div class="projeto-corpo">
+                        <p class="projeto-meta">02 · Financial Experts</p>
                         <h3><span data-lang="pt">Meu Fluxo de Caixa</span><span data-lang="en">My Cash Flow</span></h3>
-                        <p>
+                        <p class="projeto-sub mao"><span data-lang="pt">Planejamento financeiro · Web app</span><span
+                                data-lang="en">Financial planning · Web app</span></p>
+                        <p class="projeto-desc">
                             <span data-lang="pt">Aplicação web que ajuda alunos a planejar a receita e os gastos
-                            mês a mês, numa planilha interativa que calcula sozinha o saldo
-                            mensal e o acumulado e mostra quanto a pessoa está economizando.</span>
+                                mês a mês, numa planilha interativa que calcula sozinha o saldo
+                                mensal e o acumulado e mostra quanto a pessoa está economizando.</span>
                             <span data-lang="en">Web app that helps students plan their income and
-                            expenses month by month, in an interactive spreadsheet that
-                            automatically calculates the monthly and cumulative balance and
-                            shows how much they are saving.</span>
+                                expenses month by month, in an interactive spreadsheet that
+                                automatically calculates the monthly and cumulative balance and
+                                shows how much they are saving.</span>
                         </p>
-                        <p>
-                            <span data-lang="pt">Tem uma aba "Realizada" que compara o que foi gasto de verdade
-                            com o que foi planejado, célula por célula, além de um gráfico da
-                            evolução do saldo e login individual.</span>
-                            <span data-lang="en">An "Actual" tab compares what was really spent
-                            with what was planned, cell by cell, alongside a balance-over-time
-                            chart and individual logins.</span>
-                        </p>
-                        <p>
-                            <span data-lang="pt">Desenvolvida com HTML, CSS e JavaScript puro, sem frameworks, com
-                            gráfico em SVG feito do zero e Supabase (PostgreSQL, autenticação
-                            e segurança por usuário com RLS) como backend.</span>
-                            <span data-lang="en">Built with vanilla HTML, CSS and JavaScript, no
-                            frameworks, with an SVG chart made from scratch and Supabase
-                            (PostgreSQL, authentication and per-user security with RLS) as the
-                            backend.</span>
-                        </p>
-                        <span class="card-tag"><span data-lang="pt">Planejamento financeiro</span><span
-                                data-lang="en">Financial planning</span></span>
+                        <details class="projeto-mais">
+                            <summary><span data-lang="pt">Ver detalhes</span><span data-lang="en">More
+                                    details</span></summary>
+                            <p>
+                                <span data-lang="pt">Tem uma aba "Realizada" que compara o que foi gasto de verdade
+                                    com o que foi planejado, célula por célula, além de um gráfico da
+                                    evolução do saldo e login individual.</span>
+                                <span data-lang="en">An "Actual" tab compares what was really spent
+                                    with what was planned, cell by cell, alongside a balance-over-time
+                                    chart and individual logins.</span>
+                            </p>
+                            <p>
+                                <span data-lang="pt">Desenvolvida com HTML, CSS e JavaScript puro, sem frameworks, com
+                                    gráfico em SVG feito do zero e Supabase (PostgreSQL, autenticação
+                                    e segurança por usuário com RLS) como backend.</span>
+                                <span data-lang="en">Built with vanilla HTML, CSS and JavaScript, no
+                                    frameworks, with an SVG chart made from scratch and Supabase
+                                    (PostgreSQL, authentication and per-user security with RLS) as the
+                                    backend.</span>
+                            </p>
+                        </details>
+                        <div class="projeto-tec">
+                            <p class="rotulo"><span data-lang="pt">Tecnologias</span><span
+                                    data-lang="en">Technologies</span></p>
+                            <ul>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-html" /></svg>HTML</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-css" /></svg>CSS</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-javascript" /></svg>JavaScript</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-svg" /></svg>SVG</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-supabase" /></svg>Supabase</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-postgresql" /></svg>PostgreSQL</li>
+                            </ul>
+                        </div>
                     </div>
                 </article>
 
-                <article class="card reveal">
-                    <div class="card-media">
-                        <video src="Calculadora de Juros.mp4" muted loop playsinline controls preload="metadata"
+                <article class="projeto reveal">
+                    <div class="projeto-midia">
+                        <video src="Calculadora de Juros.mp4" muted loop playsinline preload="metadata"
                             aria-label="Demonstração da Calculadora de Juros"
                             data-en-aria-label="Interest Calculator demo"></video>
+                        <span class="projeto-selo"><span data-lang="pt">Em uso</span><span data-lang="en">In
+                                use</span></span>
+                        <button type="button" class="projeto-ampliar" aria-label="Ver o vídeo em tela cheia"
+                            data-en-aria-label="Watch the video in full screen"><svg aria-hidden="true"
+                                focusable="false"><use href="#ico-ampliar" /></svg></button>
                     </div>
-                    <div class="card-body">
-                        <p class="card-index">03</p>
+                    <div class="projeto-corpo">
+                        <p class="projeto-meta">03 · Financial Experts</p>
                         <h3><span data-lang="pt">Calculadora de Juros</span><span data-lang="en">Interest
                                 Calculator</span></h3>
-                        <p>
+                        <p class="projeto-sub mao"><span data-lang="pt">Simulador financeiro · Gráficos</span><span
+                                data-lang="en">Financial simulator · Charts</span></p>
+                        <p class="projeto-desc">
                             <span data-lang="pt">Na Financial Experts, alunos usam este simulador para ver as
-                            fórmulas virarem números e comparar cenários de aposentadoria.</span>
+                                fórmulas virarem números e comparar cenários de aposentadoria.</span>
                             <span data-lang="en">At Financial Experts, students use this simulator
-                            to watch formulas turn into numbers and compare retirement
-                            scenarios.</span>
+                                to watch formulas turn into numbers and compare retirement
+                                scenarios.</span>
                         </p>
-                        <p>
-                            <span data-lang="pt">Usa juros compostos reais, gráficos em SVG, tema claro/escuro e
-                            layout responsivo.</span>
-                            <span data-lang="en">It uses real compound interest, SVG charts, a
-                            light/dark theme and a responsive layout.</span>
-                        </p>
-                        <p>
-                            <span data-lang="pt">São 3 calculadoras (acumulação, aporte mensal e renda futura),
-                            feitas em HTML, CSS e JavaScript puro.</span>
-                            <span data-lang="en">It includes 3 calculators (accumulation, monthly
-                            contributions and future income), built with vanilla HTML, CSS and
-                            JavaScript.</span>
-                        </p>
-                        <span class="card-tag"><span data-lang="pt">Simulador financeiro</span><span
-                                data-lang="en">Financial simulator</span></span>
+                        <details class="projeto-mais">
+                            <summary><span data-lang="pt">Ver detalhes</span><span data-lang="en">More
+                                    details</span></summary>
+                            <p>
+                                <span data-lang="pt">Usa juros compostos reais, gráficos em SVG, tema claro/escuro e
+                                    layout responsivo.</span>
+                                <span data-lang="en">It uses real compound interest, SVG charts, a
+                                    light/dark theme and a responsive layout.</span>
+                            </p>
+                            <p>
+                                <span data-lang="pt">São 3 calculadoras (acumulação, aporte mensal e renda futura),
+                                    feitas em HTML, CSS e JavaScript puro.</span>
+                                <span data-lang="en">It includes 3 calculators (accumulation, monthly
+                                    contributions and future income), built with vanilla HTML, CSS and
+                                    JavaScript.</span>
+                            </p>
+                        </details>
+                        <div class="projeto-tec">
+                            <p class="rotulo"><span data-lang="pt">Tecnologias</span><span
+                                    data-lang="en">Technologies</span></p>
+                            <ul>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-html" /></svg>HTML</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-css" /></svg>CSS</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-javascript" /></svg>JavaScript</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-svg" /></svg>SVG</li>
+                            </ul>
+                        </div>
                     </div>
                 </article>
 
-                <article class="card reveal">
-                    <div class="card-media">
-                        <video src="Sistema Geral.mp4" muted loop playsinline controls preload="metadata"
+                <article class="projeto reveal">
+                    <div class="projeto-midia">
+                        <video src="Sistema Geral.mp4" muted loop playsinline preload="metadata"
                             aria-label="Demonstração do Portal Financial Experts"
                             data-en-aria-label="Financial Experts Portal demo"></video>
+                        <span class="projeto-selo"><span data-lang="pt">Em uso</span><span data-lang="en">In
+                                use</span></span>
+                        <button type="button" class="projeto-ampliar" aria-label="Ver o vídeo em tela cheia"
+                            data-en-aria-label="Watch the video in full screen"><svg aria-hidden="true"
+                                focusable="false"><use href="#ico-ampliar" /></svg></button>
                     </div>
-                    <div class="card-body">
-                        <p class="card-index">04</p>
+                    <div class="projeto-corpo">
+                        <p class="projeto-meta">04 · Financial Experts</p>
                         <h3><span data-lang="pt">Sistema Geral</span><span data-lang="en">Unified Portal</span></h3>
-                        <p>
-                            <span data-lang="pt">É um sistema que reúne todos os sistemas da Financial Experts em um só sistemas, com login único e acesso direto a cada sistema. Com um banco de dados unificado para todos os sistemas financial experts terem apenas um login e se encontrarem em apenas um lugar.</span>
+                        <p class="projeto-sub mao"><span data-lang="pt">Portal de sistemas · Login único</span><span
+                                data-lang="en">Systems portal · Single sign-on</span></p>
+                        <p class="projeto-desc">
+                            <span data-lang="pt">É um sistema que reúne todos os sistemas da Financial Experts em um só
+                                sistemas, com login único e acesso direto a cada sistema. Com um banco de dados
+                                unificado para todos os sistemas financial experts terem apenas um login e se
+                                encontrarem em apenas um lugar.</span>
                             <span data-lang="en">A system that brings every Financial Experts
-                            system together in one place, with single sign-on and direct access
-                            to each one. A unified database means all Financial Experts systems
-                            share a single login and live in one place.</span>
+                                system together in one place, with single sign-on and direct access
+                                to each one. A unified database means all Financial Experts systems
+                                share a single login and live in one place.</span>
                         </p>
-                        <p>
-                            <span data-lang="pt"><strong>Tecnologias:</strong> HTML, CSS e JavaScript puro (ES
-                            Modules, sem framework e sem build), com Supabase (PostgreSQL,
-                            Auth e Row Level Security) como banco único de todos os
-                            sistemas, que abrem dentro do portal já com a sessão do aluno.</span>
-                            <span data-lang="en"><strong>Tech stack:</strong> vanilla HTML, CSS and
-                            JavaScript (ES Modules, no framework, no build step), with Supabase
-                            (PostgreSQL, Auth and Row Level Security) as the single database for
-                            every system, each of which opens inside the portal with the
-                            student's session already active.</span>
-                        </p>
-                        <span class="card-tag"><span data-lang="pt">Portal de sistemas</span><span
-                                data-lang="en">Systems portal</span></span>
+                        <details class="projeto-mais">
+                            <summary><span data-lang="pt">Ver detalhes</span><span data-lang="en">More
+                                    details</span></summary>
+                            <p>
+                                <span data-lang="pt"><strong>Tecnologias:</strong> HTML, CSS e JavaScript puro (ES
+                                    Modules, sem framework e sem build), com Supabase (PostgreSQL,
+                                    Auth e Row Level Security) como banco único de todos os
+                                    sistemas, que abrem dentro do portal já com a sessão do aluno.</span>
+                                <span data-lang="en"><strong>Tech stack:</strong> vanilla HTML, CSS and
+                                    JavaScript (ES Modules, no framework, no build step), with Supabase
+                                    (PostgreSQL, Auth and Row Level Security) as the single database for
+                                    every system, each of which opens inside the portal with the
+                                    student's session already active.</span>
+                            </p>
+                        </details>
+                        <div class="projeto-tec">
+                            <p class="rotulo"><span data-lang="pt">Tecnologias</span><span
+                                    data-lang="en">Technologies</span></p>
+                            <ul>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-html" /></svg>HTML</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-css" /></svg>CSS</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-javascript" /></svg>JavaScript</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-supabase" /></svg>Supabase</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-postgresql" /></svg>PostgreSQL</li>
+                            </ul>
+                        </div>
                     </div>
                 </article>
 
-                <article class="card reveal">
-                    <div class="card-media">
-                        <video src="Gestao de Reunioes.mp4" muted loop playsinline controls preload="metadata"
+                <article class="projeto reveal">
+                    <div class="projeto-midia">
+                        <video src="Gestao de Reunioes.mp4" muted loop playsinline preload="metadata"
                             aria-label="Demonstração da Gestão de Reuniões"
                             data-en-aria-label="Meeting Management demo"></video>
+                        <span class="projeto-selo"><span data-lang="pt">Em uso</span><span data-lang="en">In
+                                use</span></span>
+                        <button type="button" class="projeto-ampliar" aria-label="Ver o vídeo em tela cheia"
+                            data-en-aria-label="Watch the video in full screen"><svg aria-hidden="true"
+                                focusable="false"><use href="#ico-ampliar" /></svg></button>
                     </div>
-                    <div class="card-body">
-                        <p class="card-index">05</p>
+                    <div class="projeto-corpo">
+                        <p class="projeto-meta">05 · Financial Experts</p>
                         <h3><span data-lang="pt">Gestão de Reuniões</span><span data-lang="en">Meeting
                                 Management</span></h3>
-                        <p>
+                        <p class="projeto-sub mao"><span data-lang="pt">Gestão de professores · Editor de
+                                texto</span><span data-lang="en">Teacher management · Text editor</span></p>
+                        <p class="projeto-desc">
                             <span data-lang="pt">Sistema da Financial Experts para organizar as reuniões de
-                            alinhamento com os professores. Cada professor tem uma página
-                            com as próximas reuniões e as que já aconteceram, e cada reunião
-                            guarda anotações separadas por categoria, como feedback e
-                            atualização de aulas.</span>
+                                alinhamento com os professores. Cada professor tem uma página
+                                com as próximas reuniões e as que já aconteceram, e cada reunião
+                                guarda anotações separadas por categoria, como feedback e
+                                atualização de aulas.</span>
                             <span data-lang="en">Financial Experts system for organizing alignment
-                            meetings with teachers. Each teacher has a page with upcoming and
-                            past meetings, and each meeting stores notes grouped by category,
-                            such as feedback and lesson updates.</span>
+                                meetings with teachers. Each teacher has a page with upcoming and
+                                past meetings, and each meeting stores notes grouped by category,
+                                such as feedback and lesson updates.</span>
                         </p>
-                        <p>
-                            <span data-lang="pt">As anotações são escritas num editor de texto no estilo do
-                            Google Docs, feito do zero, que salva sozinho e guarda o texto
-                            no aparelho se a internet cair.</span>
-                            <span data-lang="en">Notes are written in a Google Docs-style text
-                            editor built from scratch, which saves automatically and keeps the
-                            text on the device if the connection drops.</span>
-                        </p>
-                        <p>
-                            <span data-lang="pt"><strong>Tecnologias:</strong> HTML, CSS e JavaScript puro (ES
-                            Modules, sem framework e sem build), com Supabase (PostgreSQL,
-                            Auth e Row Level Security) no back-end, compartilhando o banco e
-                            os logins do Sistema de Gestão.</span>
-                            <span data-lang="en"><strong>Tech stack:</strong> vanilla HTML, CSS and
-                            JavaScript (ES Modules, no framework, no build step), with Supabase
-                            (PostgreSQL, Auth and Row Level Security) on the back end, sharing
-                            the database and logins with the Management System.</span>
-                        </p>
-                        <span class="card-tag"><span data-lang="pt">Gestão de professores</span><span
-                                data-lang="en">Teacher management</span></span>
+                        <details class="projeto-mais">
+                            <summary><span data-lang="pt">Ver detalhes</span><span data-lang="en">More
+                                    details</span></summary>
+                            <p>
+                                <span data-lang="pt">As anotações são escritas num editor de texto no estilo do
+                                    Google Docs, feito do zero, que salva sozinho e guarda o texto
+                                    no aparelho se a internet cair.</span>
+                                <span data-lang="en">Notes are written in a Google Docs-style text
+                                    editor built from scratch, which saves automatically and keeps the
+                                    text on the device if the connection drops.</span>
+                            </p>
+                            <p>
+                                <span data-lang="pt"><strong>Tecnologias:</strong> HTML, CSS e JavaScript puro (ES
+                                    Modules, sem framework e sem build), com Supabase (PostgreSQL,
+                                    Auth e Row Level Security) no back-end, compartilhando o banco e
+                                    os logins do Sistema de Gestão.</span>
+                                <span data-lang="en"><strong>Tech stack:</strong> vanilla HTML, CSS and
+                                    JavaScript (ES Modules, no framework, no build step), with Supabase
+                                    (PostgreSQL, Auth and Row Level Security) on the back end, sharing
+                                    the database and logins with the Management System.</span>
+                            </p>
+                        </details>
+                        <div class="projeto-tec">
+                            <p class="rotulo"><span data-lang="pt">Tecnologias</span><span
+                                    data-lang="en">Technologies</span></p>
+                            <ul>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-html" /></svg>HTML</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-css" /></svg>CSS</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-javascript" /></svg>JavaScript</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-supabase" /></svg>Supabase</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-postgresql" /></svg>PostgreSQL</li>
+                            </ul>
+                        </div>
                     </div>
                 </article>
 
-                <article class="card reveal">
-                    <div class="card-media">
-                        <video src="Calculadora Financeira.mp4" muted loop playsinline controls preload="metadata"
+                <article class="projeto reveal">
+                    <div class="projeto-midia">
+                        <video src="Calculadora Financeira.mp4" muted loop playsinline preload="metadata"
                             aria-label="Demonstração da Calculadora Financeira"
                             data-en-aria-label="Financial Calculator demo"></video>
+                        <span class="projeto-selo"><span data-lang="pt">Em uso</span><span data-lang="en">In
+                                use</span></span>
+                        <button type="button" class="projeto-ampliar" aria-label="Ver o vídeo em tela cheia"
+                            data-en-aria-label="Watch the video in full screen"><svg aria-hidden="true"
+                                focusable="false"><use href="#ico-ampliar" /></svg></button>
                     </div>
-                    <div class="card-body">
-                        <p class="card-index">06</p>
+                    <div class="projeto-corpo">
+                        <p class="projeto-meta">06 · Financial Experts</p>
                         <h3><span data-lang="pt">Calculadora Financeira</span><span data-lang="en">Financial
                                 Calculator</span></h3>
-                        <p>
-                            <span data-lang="pt">Serve para o cálculo de juros compostos, aportes mensais, renda futura e taxa de juros.</span>
+                        <p class="projeto-sub mao"><span data-lang="pt">Matemática financeira</span><span
+                                data-lang="en">Financial math</span></p>
+                        <p class="projeto-desc">
+                            <span data-lang="pt">Serve para o cálculo de juros compostos, aportes mensais, renda futura
+                                e taxa de juros.</span>
                             <span data-lang="en">Calculates compound interest, monthly
-                            contributions, future income and interest rates.</span>
+                                contributions, future income and interest rates.</span>
                         </p>
-                        <p>
-                            <span data-lang="pt"><strong>Tecnologias:</strong> HTML, CSS e JavaScript puro, sem
-                            framework e sem build, com tema claro/escuro e o mesmo login do
-                            Meu Fluxo de Caixa (Supabase Auth).</span>
-                            <span data-lang="en"><strong>Tech stack:</strong> vanilla HTML, CSS and
-                            JavaScript, no framework, no build step, with a light/dark theme and
-                            the same login as My Cash Flow (Supabase Auth).</span>
-                        </p>
-                        <span class="card-tag"><span data-lang="pt">Matemática financeira</span><span
-                                data-lang="en">Financial math</span></span>
+                        <details class="projeto-mais">
+                            <summary><span data-lang="pt">Ver detalhes</span><span data-lang="en">More
+                                    details</span></summary>
+                            <p>
+                                <span data-lang="pt"><strong>Tecnologias:</strong> HTML, CSS e JavaScript puro, sem
+                                    framework e sem build, com tema claro/escuro e o mesmo login do
+                                    Meu Fluxo de Caixa (Supabase Auth).</span>
+                                <span data-lang="en"><strong>Tech stack:</strong> vanilla HTML, CSS and
+                                    JavaScript, no framework, no build step, with a light/dark theme and
+                                    the same login as My Cash Flow (Supabase Auth).</span>
+                            </p>
+                        </details>
+                        <div class="projeto-tec">
+                            <p class="rotulo"><span data-lang="pt">Tecnologias</span><span
+                                    data-lang="en">Technologies</span></p>
+                            <ul>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-html" /></svg>HTML</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-css" /></svg>CSS</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-javascript" /></svg>JavaScript</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-supabase" /></svg>Supabase</li>
+                            </ul>
+                        </div>
                     </div>
                 </article>
 
-                <article class="card reveal">
-                    <div class="card-media">
-                        <video src="Carteira de Investimentos.mp4" muted loop playsinline controls preload="metadata"
+                <article class="projeto reveal">
+                    <div class="projeto-midia">
+                        <video src="Carteira de Investimentos.mp4" muted loop playsinline preload="metadata"
                             aria-label="Demonstração da Carteira de Investimentos"
                             data-en-aria-label="Investment Portfolio demo"></video>
+                        <span class="projeto-selo"><span data-lang="pt">Em uso</span><span data-lang="en">In
+                                use</span></span>
+                        <button type="button" class="projeto-ampliar" aria-label="Ver o vídeo em tela cheia"
+                            data-en-aria-label="Watch the video in full screen"><svg aria-hidden="true"
+                                focusable="false"><use href="#ico-ampliar" /></svg></button>
                     </div>
-                    <div class="card-body">
-                        <p class="card-index">07</p>
+                    <div class="projeto-corpo">
+                        <p class="projeto-meta">07 · Financial Experts</p>
                         <h3><span data-lang="pt">Carteira de Investimentos</span><span data-lang="en">Investment
                                 Portfolio</span></h3>
-                        <p>
-                            <span data-lang="pt">Serve para o aluno descobre o próprio perfil de investidor (conservador,
-                            moderado ou arrojado), monta a própria carteira e compara com a
-                            alocação sugerida para esse perfil.</span>
+                        <p class="projeto-sub mao"><span data-lang="pt">Investimentos · Perfil de investidor</span><span
+                                data-lang="en">Investing · Investor profile</span></p>
+                        <p class="projeto-desc">
+                            <span data-lang="pt">Serve para o aluno descobre o próprio perfil de investidor
+                                (conservador, moderado ou arrojado), monta a própria carteira e compara com a
+                                alocação sugerida para esse perfil.</span>
                             <span data-lang="en">Students discover their investor profile
-                            (conservative, moderate or aggressive), build their own portfolio
-                            and compare it with the allocation suggested for that profile.</span>
+                                (conservative, moderate or aggressive), build their own portfolio
+                                and compare it with the allocation suggested for that profile.</span>
                         </p>
-                        <p>
-                            <span data-lang="pt">Ele digita os valores em reais e o sistema transforma tudo em
-                            porcentagem: as duas carteiras aparecem em gráficos de rosca, e
-                            uma tabela mostra quanto aumentar ou diminuir em cada categoria
-                            para chegar na sugerida.</span>
-                            <span data-lang="en">They enter amounts in Brazilian reais and the
-                            system converts everything into percentages: both portfolios appear
-                            in donut charts, and a table shows how much to increase or decrease
-                            in each category to match the suggested allocation.</span>
-                        </p>
-                        <p>
-                            <span data-lang="pt"><strong>Tecnologias:</strong> HTML, CSS e JavaScript puro, sem
-                            framework e sem build, com gráficos em SVG e Supabase
-                            (PostgreSQL, Auth e Row Level Security) guardando a carteira de
-                            cada aluno.</span>
-                            <span data-lang="en"><strong>Tech stack:</strong> vanilla HTML, CSS and
-                            JavaScript, no framework, no build step, with SVG charts and
-                            Supabase (PostgreSQL, Auth and Row Level Security) storing each
-                            student's portfolio.</span>
-                        </p>
-                        <span class="card-tag"><span data-lang="pt">Investimentos</span><span
-                                data-lang="en">Investing</span></span>
+                        <details class="projeto-mais">
+                            <summary><span data-lang="pt">Ver detalhes</span><span data-lang="en">More
+                                    details</span></summary>
+                            <p>
+                                <span data-lang="pt">Ele digita os valores em reais e o sistema transforma tudo em
+                                    porcentagem: as duas carteiras aparecem em gráficos de rosca, e
+                                    uma tabela mostra quanto aumentar ou diminuir em cada categoria
+                                    para chegar na sugerida.</span>
+                                <span data-lang="en">They enter amounts in Brazilian reais and the
+                                    system converts everything into percentages: both portfolios appear
+                                    in donut charts, and a table shows how much to increase or decrease
+                                    in each category to match the suggested allocation.</span>
+                            </p>
+                            <p>
+                                <span data-lang="pt"><strong>Tecnologias:</strong> HTML, CSS e JavaScript puro, sem
+                                    framework e sem build, com gráficos em SVG e Supabase
+                                    (PostgreSQL, Auth e Row Level Security) guardando a carteira de
+                                    cada aluno.</span>
+                                <span data-lang="en"><strong>Tech stack:</strong> vanilla HTML, CSS and
+                                    JavaScript, no framework, no build step, with SVG charts and
+                                    Supabase (PostgreSQL, Auth and Row Level Security) storing each
+                                    student's portfolio.</span>
+                            </p>
+                        </details>
+                        <div class="projeto-tec">
+                            <p class="rotulo"><span data-lang="pt">Tecnologias</span><span
+                                    data-lang="en">Technologies</span></p>
+                            <ul>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-html" /></svg>HTML</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-css" /></svg>CSS</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-javascript" /></svg>JavaScript</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-svg" /></svg>SVG</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-supabase" /></svg>Supabase</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-postgresql" /></svg>PostgreSQL</li>
+                            </ul>
+                        </div>
                     </div>
                 </article>
 
-                <article class="card reveal">
-                    <div class="card-media">
-                        <video src="Simulador de Escolhas.mp4" muted loop playsinline controls preload="metadata"
+                <article class="projeto reveal">
+                    <div class="projeto-midia">
+                        <video src="Simulador de Escolhas.mp4" muted loop playsinline preload="metadata"
                             aria-label="Demonstração do Simulador de Escolhas"
                             data-en-aria-label="Choices Simulator demo"></video>
+                        <span class="projeto-selo"><span data-lang="pt">Em uso</span><span data-lang="en">In
+                                use</span></span>
+                        <button type="button" class="projeto-ampliar" aria-label="Ver o vídeo em tela cheia"
+                            data-en-aria-label="Watch the video in full screen"><svg aria-hidden="true"
+                                focusable="false"><use href="#ico-ampliar" /></svg></button>
                     </div>
-                    <div class="card-body">
-                        <p class="card-index">08</p>
+                    <div class="projeto-corpo">
+                        <p class="projeto-meta">08 · Financial Experts</p>
                         <h3><span data-lang="pt">Simulador de Escolhas</span><span data-lang="en">Choices
                                 Simulator</span></h3>
-                        <p>
+                        <p class="projeto-sub mao"><span data-lang="pt">Educação financeira · Jogo</span><span
+                                data-lang="en">Financial education · Game</span></p>
+                        <p class="projeto-desc">
                             <span data-lang="pt">Duas atividades do curso Evolution. Em "Vanessa e Karine", o
-                            aluno refaz as contas de quatro decisões que as duas tomaram ao
-                            longo de 40 anos, e o sistema confere cada cálculo e dá uma dica
-                            quando ele erra.</span>
+                                aluno refaz as contas de quatro decisões que as duas tomaram ao
+                                longo de 40 anos, e o sistema confere cada cálculo e dá uma dica
+                                quando ele erra.</span>
                             <span data-lang="en">Two activities from the Evolution course. In
-                            "Vanessa and Karine", students redo the math behind four decisions
-                            the two women made over 40 years, and the system checks every
-                            calculation and gives a hint when they get it wrong.</span>
+                                "Vanessa and Karine", students redo the math behind four decisions
+                                the two women made over 40 years, and the system checks every
+                                calculation and gives a hint when they get it wrong.</span>
                         </p>
-                        <p>
-                            <span data-lang="pt">Em "Seu dinheiro no tempo", um jogo no estilo Kahoot para alunos
-                            de 13 a 16 anos, cada escolha dá ou tira pontos em receita,
-                            patrimônio, conhecimento e bem-estar. No fim aparecem o placar e
-                            um ranking geral que se atualiza sozinho.</span>
-                            <span data-lang="en">In "Your Money Over Time", a Kahoot-style game
-                            for students aged 13 to 16, each choice adds or removes points in
-                            income, net worth, knowledge and well-being. At the end, players see
-                            the scoreboard and an overall leaderboard that updates
-                            automatically.</span>
-                        </p>
-                        <p>
-                            <span data-lang="pt"><strong>Tecnologias:</strong> HTML, CSS e JavaScript puro, sem
-                            framework e sem build, com Supabase (PostgreSQL, Auth e Row
-                            Level Security) guardando o ranking.</span>
-                            <span data-lang="en"><strong>Tech stack:</strong> vanilla HTML, CSS and
-                            JavaScript, no framework, no build step, with Supabase (PostgreSQL,
-                            Auth and Row Level Security) storing the leaderboard.</span>
-                        </p>
-                        <span class="card-tag"><span data-lang="pt">Educação financeira</span><span
-                                data-lang="en">Financial education</span></span>
+                        <details class="projeto-mais">
+                            <summary><span data-lang="pt">Ver detalhes</span><span data-lang="en">More
+                                    details</span></summary>
+                            <p>
+                                <span data-lang="pt">Em "Seu dinheiro no tempo", um jogo no estilo Kahoot para alunos
+                                    de 13 a 16 anos, cada escolha dá ou tira pontos em receita,
+                                    patrimônio, conhecimento e bem-estar. No fim aparecem o placar e
+                                    um ranking geral que se atualiza sozinho.</span>
+                                <span data-lang="en">In "Your Money Over Time", a Kahoot-style game
+                                    for students aged 13 to 16, each choice adds or removes points in
+                                    income, net worth, knowledge and well-being. At the end, players see
+                                    the scoreboard and an overall leaderboard that updates
+                                    automatically.</span>
+                            </p>
+                            <p>
+                                <span data-lang="pt"><strong>Tecnologias:</strong> HTML, CSS e JavaScript puro, sem
+                                    framework e sem build, com Supabase (PostgreSQL, Auth e Row
+                                    Level Security) guardando o ranking.</span>
+                                <span data-lang="en"><strong>Tech stack:</strong> vanilla HTML, CSS and
+                                    JavaScript, no framework, no build step, with Supabase (PostgreSQL,
+                                    Auth and Row Level Security) storing the leaderboard.</span>
+                            </p>
+                        </details>
+                        <div class="projeto-tec">
+                            <p class="rotulo"><span data-lang="pt">Tecnologias</span><span
+                                    data-lang="en">Technologies</span></p>
+                            <ul>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-html" /></svg>HTML</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-css" /></svg>CSS</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-javascript" /></svg>JavaScript</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-supabase" /></svg>Supabase</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-postgresql" /></svg>PostgreSQL</li>
+                            </ul>
+                        </div>
                     </div>
                 </article>
 
             </div>
 
-            <div class="group-head reveal" id="veriseal">
+            <div class="grupo reveal" id="veriseal">
                 <div>
                     <h3><span data-lang="pt">Sistemas VeriSeal</span><span data-lang="en">VeriSeal Systems</span></h3>
                     <p><span data-lang="pt">A VeriSeal desenvolve um lacre inteligente com chip NFC que mostra, pelo
@@ -559,465 +946,528 @@
                     <p><span data-lang="pt">Abaixo estão os sistemas que desenvolvi para a empresa.</span><span
                             data-lang="en">Below are the systems I built for the company.</span></p>
                 </div>
-                <span class="group-count"></span>
+                <span class="grupo-contador"></span>
             </div>
 
-            <div class="projects">
+            <div class="cartoes">
 
-                <article class="card reveal">
-                    <div class="card-media">
-                        <video src="VeriSeal Lacre NFC.mp4" muted loop playsinline controls preload="metadata"
+                <article class="projeto reveal">
+                    <div class="projeto-midia">
+                        <video src="VeriSeal Lacre NFC.mp4" muted loop playsinline preload="metadata"
                             aria-label="Demonstração da landing page da VeriSeal"
                             data-en-aria-label="VeriSeal landing page demo"></video>
+                        <span class="projeto-selo"><span data-lang="pt">Em uso</span><span data-lang="en">In
+                                use</span></span>
+                        <button type="button" class="projeto-ampliar" aria-label="Ver o vídeo em tela cheia"
+                            data-en-aria-label="Watch the video in full screen"><svg aria-hidden="true"
+                                focusable="false"><use href="#ico-ampliar" /></svg></button>
                     </div>
-                    <div class="card-body">
-                        <p class="card-index">01</p>
+                    <div class="projeto-corpo">
+                        <p class="projeto-meta">01 · VeriSeal</p>
                         <h3><span data-lang="pt">Landing Page VeriSeal</span><span data-lang="en">VeriSeal Landing
                                 Page</span></h3>
-                        <p>
+                        <p class="projeto-sub mao"><span data-lang="pt">Site 3D · WebGL</span><span data-lang="en">3D
+                                website · WebGL</span></p>
+                        <p class="projeto-desc">
                             <span data-lang="pt">Site de apresentação do lacre inteligente. Conforme a pessoa rola
-                            a página, uma garrafa em 3D, renderizada no próprio navegador,
-                            conta a história do produto: o problema da adulteração, o lacre
-                            com chip NFC e a verificação pelo celular.</span>
+                                a página, uma garrafa em 3D, renderizada no próprio navegador,
+                                conta a história do produto: o problema da adulteração, o lacre
+                                com chip NFC e a verificação pelo celular.</span>
                             <span data-lang="en">Showcase website for the smart seal. As visitors
-                            scroll, a 3D bottle rendered right in the browser tells the
-                            product's story: the problem of tampering, the NFC-chip seal and
-                            verification by phone.</span>
+                                scroll, a 3D bottle rendered right in the browser tells the
+                                product's story: the problem of tampering, the NFC-chip seal and
+                                verification by phone.</span>
                         </p>
-                        <p>
-                            <span data-lang="pt">A garrafa também gira com o mouse ou com o dedo, para ver o
-                            lacre de todos os lados.</span>
-                            <span data-lang="en">The bottle also rotates with the mouse or a
-                            finger, so you can see the seal from every side.</span>
-                        </p>
-                        <p>
-                            <span data-lang="pt"><strong>Tecnologias:</strong> HTML, CSS e JavaScript puro, com a
-                            cena 3D em WebGL (Three.js), texturas desenhadas em canvas e
-                            animações sincronizadas com a rolagem da página.</span>
-                            <span data-lang="en"><strong>Tech stack:</strong> vanilla HTML, CSS and
-                            JavaScript, with the 3D scene in WebGL (Three.js), textures drawn
-                            on canvas and animations synced to page scroll.</span>
-                        </p>
-                        <span class="card-tag"><span data-lang="pt">Site 3D</span><span data-lang="en">3D
-                                website</span></span>
+                        <details class="projeto-mais">
+                            <summary><span data-lang="pt">Ver detalhes</span><span data-lang="en">More
+                                    details</span></summary>
+                            <p>
+                                <span data-lang="pt">A garrafa também gira com o mouse ou com o dedo, para ver o
+                                    lacre de todos os lados.</span>
+                                <span data-lang="en">The bottle also rotates with the mouse or a
+                                    finger, so you can see the seal from every side.</span>
+                            </p>
+                            <p>
+                                <span data-lang="pt"><strong>Tecnologias:</strong> HTML, CSS e JavaScript puro, com a
+                                    cena 3D em WebGL (Three.js), texturas desenhadas em canvas e
+                                    animações sincronizadas com a rolagem da página.</span>
+                                <span data-lang="en"><strong>Tech stack:</strong> vanilla HTML, CSS and
+                                    JavaScript, with the 3D scene in WebGL (Three.js), textures drawn
+                                    on canvas and animations synced to page scroll.</span>
+                            </p>
+                        </details>
+                        <div class="projeto-tec">
+                            <p class="rotulo"><span data-lang="pt">Tecnologias</span><span
+                                    data-lang="en">Technologies</span></p>
+                            <ul>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-html" /></svg>HTML</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-css" /></svg>CSS</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-javascript" /></svg>JavaScript</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-threejs" /></svg>Three.js</li>
+                            </ul>
+                        </div>
                     </div>
                 </article>
 
-                <article class="card reveal">
-                    <div class="card-media">
-                        <video src="VeriSeal Delivery.mp4" muted loop playsinline controls preload="metadata"
+                <article class="projeto reveal">
+                    <div class="projeto-midia">
+                        <video src="VeriSeal Delivery.mp4" muted loop playsinline preload="metadata"
                             aria-label="Demonstração do VeriSeal Delivery"
                             data-en-aria-label="VeriSeal Delivery demo"></video>
+                        <span class="projeto-selo"><span data-lang="pt">Em uso</span><span data-lang="en">In
+                                use</span></span>
+                        <button type="button" class="projeto-ampliar" aria-label="Ver o vídeo em tela cheia"
+                            data-en-aria-label="Watch the video in full screen"><svg aria-hidden="true"
+                                focusable="false"><use href="#ico-ampliar" /></svg></button>
                     </div>
-                    <div class="card-body">
-                        <p class="card-index">02</p>
+                    <div class="projeto-corpo">
+                        <p class="projeto-meta">02 · VeriSeal</p>
                         <h3>VeriSeal Delivery</h3>
-                        <p>
+                        <p class="projeto-sub mao"><span data-lang="pt">E-commerce · Lacre NFC</span><span
+                                data-lang="en">E-commerce · NFC seal</span></p>
+                        <p class="projeto-desc">
                             <span data-lang="pt">Loja de delivery de destilados (whisky, gin, vodka e cachaça) que
-                            só vende garrafas com o lacre VeriSeal. Tem catálogo com busca e
-                            categorias, ofertas, kits, sacola, frete calculado pelo CEP e
-                            checkout com Pix, cartão ou pagamento na entrega.</span>
+                                só vende garrafas com o lacre VeriSeal. Tem catálogo com busca e
+                                categorias, ofertas, kits, sacola, frete calculado pelo CEP e
+                                checkout com Pix, cartão ou pagamento na entrega.</span>
                             <span data-lang="en">Delivery store for spirits (whisky, gin, vodka and
-                            cachaça) that only sells bottles carrying the VeriSeal seal. It has
-                            a catalog with search and categories, deals, bundles, a shopping
-                            bag, shipping calculated by postal code and checkout with Pix, card
-                            or payment on delivery.</span>
+                                cachaça) that only sells bottles carrying the VeriSeal seal. It has
+                                a catalog with search and categories, deals, bundles, a shopping
+                                bag, shipping calculated by postal code and checkout with Pix, card
+                                or payment on delivery.</span>
                         </p>
-                        <p>
-                            <span data-lang="pt">Ao receber o pedido, o cliente encosta o celular no lacre e o
-                            navegador já abre o resultado, original ou violado, sem precisar
-                            instalar aplicativo.</span>
-                            <span data-lang="en">When the order arrives, the customer taps their
-                            phone on the seal and the browser instantly shows the result,
-                            genuine or tampered, with no app to install.</span>
-                        </p>
-                        <p>
-                            <span data-lang="pt"><strong>Tecnologias:</strong> HTML, CSS e JavaScript puro, sem
-                            framework, com o lacre desenhado em SVG sobre a foto de cada
-                            garrafa, consulta de CEP pela API ViaCEP e banco de dados
-                            modelado em MySQL.</span>
-                            <span data-lang="en"><strong>Tech stack:</strong> vanilla HTML, CSS and
-                            JavaScript, no framework, with the seal drawn in SVG over each
-                            bottle's photo, postal code lookup through the ViaCEP API and a
-                            database modeled in MySQL.</span>
-                        </p>
-                        <span class="card-tag">E-commerce</span>
+                        <details class="projeto-mais">
+                            <summary><span data-lang="pt">Ver detalhes</span><span data-lang="en">More
+                                    details</span></summary>
+                            <p>
+                                <span data-lang="pt">Ao receber o pedido, o cliente encosta o celular no lacre e o
+                                    navegador já abre o resultado, original ou violado, sem precisar
+                                    instalar aplicativo.</span>
+                                <span data-lang="en">When the order arrives, the customer taps their
+                                    phone on the seal and the browser instantly shows the result,
+                                    genuine or tampered, with no app to install.</span>
+                            </p>
+                            <p>
+                                <span data-lang="pt"><strong>Tecnologias:</strong> HTML, CSS e JavaScript puro, sem
+                                    framework, com o lacre desenhado em SVG sobre a foto de cada
+                                    garrafa, consulta de CEP pela API ViaCEP e banco de dados
+                                    modelado em MySQL.</span>
+                                <span data-lang="en"><strong>Tech stack:</strong> vanilla HTML, CSS and
+                                    JavaScript, no framework, with the seal drawn in SVG over each
+                                    bottle's photo, postal code lookup through the ViaCEP API and a
+                                    database modeled in MySQL.</span>
+                            </p>
+                        </details>
+                        <div class="projeto-tec">
+                            <p class="rotulo"><span data-lang="pt">Tecnologias</span><span
+                                    data-lang="en">Technologies</span></p>
+                            <ul>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-html" /></svg>HTML</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-css" /></svg>CSS</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-javascript" /></svg>JavaScript</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-svg" /></svg>SVG</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-api" /></svg>ViaCEP</li>
+                                <li><svg aria-hidden="true" focusable="false"><use href="#ico-mysql" /></svg>MySQL</li>
+                            </ul>
+                        </div>
                     </div>
                 </article>
 
             </div>
 
-            <div class="group-head reveal" id="sites">
+            <div class="grupo reveal" id="sites">
                 <div>
                     <h3><span data-lang="pt">Sites</span><span data-lang="en">Websites</span></h3>
                 </div>
-                <span class="group-count"></span>
+                <span class="grupo-contador"></span>
             </div>
 
-            <div class="projects">
+            <div class="cartoes">
 
-                <article class="card reveal">
-                    <div class="card-media">
-                        <video src="BSfisio video.mp4" muted loop playsinline controls preload="metadata"
+                <article class="projeto reveal">
+                    <div class="projeto-midia">
+                        <video src="BSfisio video.mp4" muted loop playsinline preload="metadata"
                             aria-label="Demonstração do site BS Físio"
                             data-en-aria-label="BS Físio website demo"></video>
+                        <span class="projeto-selo"><span data-lang="pt">Em uso</span><span data-lang="en">In
+                                use</span></span>
+                        <button type="button" class="projeto-ampliar" aria-label="Ver o vídeo em tela cheia"
+                            data-en-aria-label="Watch the video in full screen"><svg aria-hidden="true"
+                                focusable="false"><use href="#ico-ampliar" /></svg></button>
                     </div>
-                    <div class="card-body">
-                        <p class="card-index">01</p>
+                    <div class="projeto-corpo">
+                        <p class="projeto-meta">01 · <span data-lang="pt">Site</span><span data-lang="en">Website</span>
+                        </p>
                         <h3>BS Físio</h3>
-                        <p>
+                        <p class="projeto-sub mao"><span data-lang="pt">Fisioterapia · Hospedagem</span><span
+                                data-lang="en">Physical therapy · Hosting</span></p>
+                        <p class="projeto-desc">
                             <span data-lang="pt">Site para uma fisioterapeuta. Fiz o layout, coloquei no ar e
-                            cuidei da hospedagem. A ideia era mostrar os atendimentos de
-                            forma simples e deixar o contato sempre à mão.</span>
+                                cuidei da hospedagem. A ideia era mostrar os atendimentos de
+                                forma simples e deixar o contato sempre à mão.</span>
                             <span data-lang="en">Website for a physical therapist. I designed the
-                            layout, launched it and handled the hosting. The idea was to
-                            present her services simply and keep contact options always at
-                            hand.</span>
+                                layout, launched it and handled the hosting. The idea was to
+                                present her services simply and keep contact options always at
+                                hand.</span>
                         </p>
-                        <span class="card-tag"><span data-lang="pt">Fisioterapia</span><span data-lang="en">Physical
-                                therapy</span></span>
                     </div>
                 </article>
 
-                <article class="card reveal">
-                    <div class="card-media">
-                        <video src="Seven video.mp4" muted loop playsinline controls preload="metadata"
-                            aria-label="Demonstração do site Seven"
-                            data-en-aria-label="Seven website demo"></video>
+                <article class="projeto reveal">
+                    <div class="projeto-midia">
+                        <video src="Seven video.mp4" muted loop playsinline preload="metadata"
+                            aria-label="Demonstração do site Seven" data-en-aria-label="Seven website demo"></video>
+                        <span class="projeto-selo"><span data-lang="pt">Em uso</span><span data-lang="en">In
+                                use</span></span>
+                        <button type="button" class="projeto-ampliar" aria-label="Ver o vídeo em tela cheia"
+                            data-en-aria-label="Watch the video in full screen"><svg aria-hidden="true"
+                                focusable="false"><use href="#ico-ampliar" /></svg></button>
                     </div>
-                    <div class="card-body">
-                        <p class="card-index">02</p>
+                    <div class="projeto-corpo">
+                        <p class="projeto-meta">02 · <span data-lang="pt">Site</span><span data-lang="en">Website</span>
+                        </p>
                         <h3>Seven Incorporadora e Construtora</h3>
-                        <p>
+                        <p class="projeto-sub mao"><span data-lang="pt">Construção · Site institucional</span><span
+                                data-lang="en">Construction · Corporate website</span></p>
+                        <p class="projeto-desc">
                             <span data-lang="pt">Site para uma empresa de construção. O foco foi passar solidez
-                            logo de cara e deixar os serviços bem organizados, sem o
-                            visitante precisar caçar informação.</span>
+                                logo de cara e deixar os serviços bem organizados, sem o
+                                visitante precisar caçar informação.</span>
                             <span data-lang="en">Website for a construction company. The focus was
-                            to convey solidity right away and keep the services well organized,
-                            so visitors never have to hunt for information.</span>
+                                to convey solidity right away and keep the services well organized,
+                                so visitors never have to hunt for information.</span>
                         </p>
-                        <span class="card-tag"><span data-lang="pt">Construção</span><span
-                                data-lang="en">Construction</span></span>
                     </div>
                 </article>
 
-                <article class="card reveal">
-                    <div class="card-media">
-                        <video src="New video.mp4" muted loop playsinline controls preload="metadata"
+                <article class="projeto reveal">
+                    <div class="projeto-midia">
+                        <video src="New video.mp4" muted loop playsinline preload="metadata"
                             aria-label="Demonstração do site New Edtech"
                             data-en-aria-label="New Edtech website demo"></video>
+                        <span class="projeto-selo"><span data-lang="pt">Em uso</span><span data-lang="en">In
+                                use</span></span>
+                        <button type="button" class="projeto-ampliar" aria-label="Ver o vídeo em tela cheia"
+                            data-en-aria-label="Watch the video in full screen"><svg aria-hidden="true"
+                                focusable="false"><use href="#ico-ampliar" /></svg></button>
                     </div>
-                    <div class="card-body">
-                        <p class="card-index">03</p>
-                        <h3>New Edtech</h3>
-                        <p>
-                            <span data-lang="pt">Site para uma empresa de educação. Montei para explicar a
-                            proposta de ensino de forma direta, sem encher a página de
-                            texto.</span>
-                            <span data-lang="en">Website for an education company. I built it to
-                            explain their teaching approach directly, without cluttering the
-                            page with text.</span>
+                    <div class="projeto-corpo">
+                        <p class="projeto-meta">03 · <span data-lang="pt">Site</span><span data-lang="en">Website</span>
                         </p>
-                        <span class="card-tag"><span data-lang="pt">Educação</span><span
-                                data-lang="en">Education</span></span>
+                        <h3>New Edtech</h3>
+                        <p class="projeto-sub mao"><span data-lang="pt">Educação · Site institucional</span><span
+                                data-lang="en">Education · Corporate website</span></p>
+                        <p class="projeto-desc">
+                            <span data-lang="pt">Site para uma empresa de educação. Montei para explicar a
+                                proposta de ensino de forma direta, sem encher a página de
+                                texto.</span>
+                            <span data-lang="en">Website for an education company. I built it to
+                                explain their teaching approach directly, without cluttering the
+                                page with text.</span>
+                        </p>
                     </div>
                 </article>
 
-                <article class="card reveal">
-                    <div class="card-media">
-                        <video src="Dr video.mp4" muted loop playsinline controls preload="metadata"
+                <article class="projeto reveal">
+                    <div class="projeto-midia">
+                        <video src="Dr video.mp4" muted loop playsinline preload="metadata"
                             aria-label="Demonstração do site Dr. Igor"
                             data-en-aria-label="Dr. Igor website demo"></video>
+                        <span class="projeto-selo"><span data-lang="pt">Em uso</span><span data-lang="en">In
+                                use</span></span>
+                        <button type="button" class="projeto-ampliar" aria-label="Ver o vídeo em tela cheia"
+                            data-en-aria-label="Watch the video in full screen"><svg aria-hidden="true"
+                                focusable="false"><use href="#ico-ampliar" /></svg></button>
                     </div>
-                    <div class="card-body">
-                        <p class="card-index">04</p>
-                        <h3>Dr. Igor</h3>
-                        <p>
-                            <span data-lang="pt">Site para um cirurgião-dentista. A ideia era passar confiança
-                            logo de início e deixar o contato sempre por perto.</span>
-                            <span data-lang="en">Website for a dental surgeon. The idea was to
-                            build trust from the very first look and keep contact options always
-                            close at hand.</span>
+                    <div class="projeto-corpo">
+                        <p class="projeto-meta">04 · <span data-lang="pt">Site</span><span data-lang="en">Website</span>
                         </p>
-                        <span class="card-tag"><span data-lang="pt">Odontologia</span><span
-                                data-lang="en">Dentistry</span></span>
+                        <h3>Dr. Igor</h3>
+                        <p class="projeto-sub mao"><span data-lang="pt">Odontologia · Contato à mão</span><span
+                                data-lang="en">Dentistry · Contact at hand</span></p>
+                        <p class="projeto-desc">
+                            <span data-lang="pt">Site para um cirurgião-dentista. A ideia era passar confiança
+                                logo de início e deixar o contato sempre por perto.</span>
+                            <span data-lang="en">Website for a dental surgeon. The idea was to
+                                build trust from the very first look and keep contact options always
+                                close at hand.</span>
+                        </p>
                     </div>
                 </article>
 
-                <article class="card reveal">
-                    <div class="card-media">
-                        <video src="Dra Priscilla video.mp4" muted loop playsinline controls preload="metadata"
+                <article class="projeto reveal">
+                    <div class="projeto-midia">
+                        <video src="Dra Priscilla video.mp4" muted loop playsinline preload="metadata"
                             aria-label="Demonstração do site da Dra. Priscilla"
                             data-en-aria-label="Dra. Priscilla website demo"></video>
+                        <span class="projeto-selo"><span data-lang="pt">Em uso</span><span data-lang="en">In
+                                use</span></span>
+                        <button type="button" class="projeto-ampliar" aria-label="Ver o vídeo em tela cheia"
+                            data-en-aria-label="Watch the video in full screen"><svg aria-hidden="true"
+                                focusable="false"><use href="#ico-ampliar" /></svg></button>
                     </div>
-                    <div class="card-body">
-                        <p class="card-index">05</p>
-                        <h3>Dra. Priscilla</h3>
-                        <p>
-                            <span data-lang="pt">Site feito pensando primeiro no celular, que é de onde vem a
-                            maior parte dos acessos. Montei a estrutura para encurtar ao
-                            máximo o caminho até o contato, o objetivo aqui não era só
-                            estar bonito, era converter visita em cliente.</span>
-                            <span data-lang="en">A mobile-first website, since that's where most of
-                            the traffic comes from. I structured it to make the path to contact
-                            as short as possible: the goal wasn't just to look good, it was to
-                            turn visitors into clients.</span>
+                    <div class="projeto-corpo">
+                        <p class="projeto-meta">05 · <span data-lang="pt">Site</span><span data-lang="en">Website</span>
                         </p>
-                        <span class="card-tag"><span data-lang="pt">Clínica</span><span
-                                data-lang="en">Clinic</span></span>
+                        <h3>Dra. Priscilla</h3>
+                        <p class="projeto-sub mao"><span data-lang="pt">Clínica · Mobile-first</span><span
+                                data-lang="en">Clinic · Mobile-first</span></p>
+                        <p class="projeto-desc">
+                            <span data-lang="pt">Site feito pensando primeiro no celular, que é de onde vem a
+                                maior parte dos acessos. Montei a estrutura para encurtar ao
+                                máximo o caminho até o contato, o objetivo aqui não era só
+                                estar bonito, era converter visita em cliente.</span>
+                            <span data-lang="en">A mobile-first website, since that's where most of
+                                the traffic comes from. I structured it to make the path to contact
+                                as short as possible: the goal wasn't just to look good, it was to
+                                turn visitors into clients.</span>
+                        </p>
                     </div>
                 </article>
 
             </div>
         </section>
 
-        <section class="section" id="sobre">
-            <div class="about-grid">
-                <div class="about-text reveal">
-                    <div class="section-head">
-                        <h2><span data-lang="pt">Sobre mim</span><span data-lang="en">About me</span></h2>
-                    </div>
+        <!-- ============================================================
+             EM NÚMEROS: dois bonecos puxam os cubos para o palco.
+             Os números contam os cartões de projeto e as logos abaixo
+             (java.js), então se ajustam sozinhos.
+             ============================================================ -->
+        <section class="numeros" id="numeros">
+            <p class="rotulo numeros-rotulo"><span data-lang="pt">Em números</span><span data-lang="en">By the
+                    numbers</span></p>
+            <h2 class="numeros-titulo">
+                <span data-lang="pt"><span class="ouro">Projetos</span> <em class="mao">×</em> Empresas</span>
+                <span data-lang="en"><span class="ouro">Projects</span> <em class="mao">×</em> Companies</span>
+            </h2>
+            <p class="numeros-sub"><span data-lang="pt">O que eu entreguei, frente a frente.</span><span
+                    data-lang="en">What I've delivered, face to face.</span></p>
 
-                    <p>
-                        <span data-lang="pt">Sou desenvolvedor com sólido conhecimento em lógica de programação e programação
-                        orientada a objetos, com experiência em Python, C# e JavaScript, além de estudos
-                        em Java. Atuo no desenvolvimento web com HTML, CSS, WordPress e Elementor,
-                        utilizando React e Tailwind CSS para maior eficiência e produtividade no frontend,
-                        incluindo o gerenciamento de hospedagens e sites. Tenho experiência com Docker,
-                        bancos de dados e ferramentas de administração (Supabase e DBeaver), incluindo a
-                        utilização de Edge Functions para execução de rotinas no backend, além de
-                        conhecimento em APIs e APIs REST, com documentação e testes via Swagger. Possuo
-                        familiaridade com versionamento utilizando GitHub e GitLab, uso de ferramentas de
-                        IA como Claude Code e domínio de ambientes Windows, Linux e macOS.</span>
-                        <span data-lang="en">I'm a developer with solid knowledge of programming logic and
-                        object-oriented programming, with experience in Python, C# and JavaScript, and I'm
-                        also studying Java. I work in web development with HTML, CSS, WordPress and
-                        Elementor, using React and Tailwind CSS for greater efficiency and productivity on
-                        the frontend, including managing hosting and websites. I have experience with
-                        Docker, databases and administration tools (Supabase and DBeaver), including Edge
-                        Functions to run backend routines, as well as knowledge of APIs and REST APIs, with
-                        documentation and testing through Swagger. I'm comfortable with version control on
-                        GitHub and GitLab, use AI tools such as Claude Code, and work fluently across
-                        Windows, Linux and macOS.</span>
-                    </p>
-                    <p>
-                        <span data-lang="pt">Desenvolvi projetos autorais e consolidados, atualmente em uso na empresa onde
-                        trabalho. Tenho habilidades em identificação e resolução de falhas em software e
-                        hardware, além de experiência com Office 365 e ferramentas de design (Canva e
-                        Figma). Meu perfil é analítico, com foco em eficiência, organização e soluções
-                        práticas.</span>
-                        <span data-lang="en">I've built original, well-established projects that are currently
-                        in use at the company where I work. I'm skilled at identifying and fixing software
-                        and hardware issues, and I have experience with Office 365 and design tools (Canva
-                        and Figma). My profile is analytical, focused on efficiency, organization and
-                        practical solutions.</span>
-                    </p>
+            <div class="numeros-palco palco" aria-hidden="true">
+                <canvas id="cena-duo"></canvas>
+            </div>
 
-                    <div class="about-cta">
-                        <span class="status"><span data-lang="pt">Disponível para novas oportunidades</span><span
-                                data-lang="en">Open to new opportunities</span></span>
-                        <a class="btn btn-ghost" href="#contato"><span data-lang="pt">Falar comigo</span><span
-                                data-lang="en">Get in touch</span></a>
-                    </div>
+            <div class="numeros-dados">
+                <div class="numero">
+                    <p class="numero-nome"><span data-lang="pt">Projetos</span><span data-lang="en">Projects</span></p>
+                    <p class="numero-quando"><span data-lang="pt">autorais</span><span data-lang="en">built by
+                            me</span></p>
+                    <p class="numero-valor ouro" data-contar="projetos">0</p>
+                    <p class="numero-unidade"><span data-lang="pt">em uso por empresas reais</span><span
+                            data-lang="en">in use by real companies</span></p>
                 </div>
+                <div class="numero">
+                    <p class="numero-nome"><span data-lang="pt">Empresas</span><span data-lang="en">Companies</span></p>
+                    <p class="numero-quando"><span data-lang="pt">atendidas</span><span data-lang="en">served</span>
+                    </p>
+                    <p class="numero-valor" data-contar="empresas">0</p>
+                    <p class="numero-unidade"><span data-lang="pt">confiam no meu trabalho</span><span
+                            data-lang="en">trust my work</span></p>
+                </div>
+            </div>
+            <p class="numeros-nota"><span data-lang="pt">Projetos: os sistemas e sites desta página · Empresas:
+                    clientes e parceiros abaixo.</span><span data-lang="en">Projects: the systems and websites on this
+                    page · Companies: the clients and partners below.</span></p>
 
-                <aside class="about-aside reveal">
-
-                    <div class="highlights">
-                        <h3><span data-lang="pt">Destaques</span><span data-lang="en">Highlights</span></h3>
-                        <ul class="highlight-list">
-                            <li>
-                                <strong><span data-lang="pt">Projetos autorais em produção</span><span
-                                        data-lang="en">Original projects in production</span></strong>
-                                <span><span data-lang="pt">Soluções desenvolvidas por mim, hoje em uso na empresa onde
-                                        atuo.</span><span data-lang="en">Solutions I built that are now in use at the
-                                        company where I work.</span></span>
-                            </li>
-                            <li>
-                                <strong>React &amp; Tailwind CSS</strong>
-                                <span><span data-lang="pt">Frontend moderno, com ganho real de produtividade na
-                                        entrega.</span><span data-lang="en">Modern frontend, with real productivity
-                                        gains in delivery.</span></span>
-                            </li>
-                            <li>
-                                <strong>Supabase &amp; Edge Functions</strong>
-                                <span><span data-lang="pt">Rotinas de backend executadas sem manter servidor
-                                        próprio.</span><span data-lang="en">Backend routines that run without
-                                        maintaining a server of my own.</span></span>
-                            </li>
-                            <li>
-                                <strong><span data-lang="pt">APIs REST documentadas</span><span
-                                        data-lang="en">Documented REST APIs</span></strong>
-                                <span><span data-lang="pt">Integrações descritas e testadas via Swagger.</span><span
-                                        data-lang="en">Integrations described and tested through
-                                        Swagger.</span></span>
-                            </li>
-                            <li>
-                                <strong>Docker</strong>
-                                <span><span data-lang="pt">Ambientes isolados e reproduzíveis entre
-                                        máquinas.</span><span data-lang="en">Isolated environments, reproducible
-                                        across machines.</span></span>
-                            </li>
-                            <li>
-                                <strong><span data-lang="pt">IA aplicada ao desenvolvimento</span><span
-                                        data-lang="en">AI-assisted development</span></strong>
-                                <span><span data-lang="pt">Claude Code incorporado ao fluxo de trabalho
-                                        diário.</span><span data-lang="en">Claude Code built into my daily
-                                        workflow.</span></span>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="skills">
-                        <h3><span data-lang="pt">Linguagens &amp; Frontend</span><span data-lang="en">Languages &amp;
-                                Frontend</span></h3>
-                        <ul class="skill-list">
-                            <li class="tec-python"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-python" />
-                                </svg>Python</li>
-                            <li class="tec-csharp"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-csharp" />
-                                </svg>C#</li>
-                            <li class="tec-javascript"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-javascript" />
-                                </svg>JavaScript</li>
-                            <li class="tec-java"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-java" />
-                                </svg>Java</li>
-                            <li class="tec-react"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-react" />
-                                </svg>React</li>
-                            <li class="tec-tailwind"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-tailwind" />
-                                </svg>Tailwind CSS</li>
-                            <li class="tec-html"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-html" />
-                                </svg>HTML</li>
-                            <li class="tec-css"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-css" />
-                                </svg>CSS</li>
-                        </ul>
-                    </div>
-
-                    <div class="skills">
-                        <h3><span data-lang="pt">Backend &amp; Dados</span><span data-lang="en">Backend &amp;
-                                Data</span></h3>
-                        <ul class="skill-list">
-                            <li class="tec-docker"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-docker" />
-                                </svg>Docker</li>
-                            <li class="tec-supabase"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-supabase" />
-                                </svg>Supabase</li>
-                            <li><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-sql" />
-                                </svg>SQL</li>
-                            <li><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-funcao" />
-                                </svg>Edge Functions</li>
-                            <li><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-api" />
-                                </svg><span data-lang="pt">APIs REST</span><span data-lang="en">REST APIs</span></li>
-                            <li class="tec-swagger"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-swagger" />
-                                </svg>Swagger</li>
-                            <li class="tec-dbeaver"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-dbeaver" />
-                                </svg>DBeaver</li>
-                        </ul>
-                    </div>
-
-                    <div class="skills">
-                        <h3><span data-lang="pt">Plataformas &amp; Ferramentas</span><span data-lang="en">Platforms
-                                &amp; Tools</span></h3>
-                        <ul class="skill-list">
-                            <li class="tec-github"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-github" />
-                                </svg>GitHub</li>
-                            <li class="tec-gitlab"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-gitlab" />
-                                </svg>GitLab</li>
-                            <li class="tec-wordpress"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-wordpress" />
-                                </svg>WordPress</li>
-                            <li class="tec-elementor"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-elementor" />
-                                </svg>Elementor</li>
-                            <li class="tec-linux"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-linux" />
-                                </svg>Linux</li>
-                            <li class="tec-figma"><svg class="skill-icon" aria-hidden="true" focusable="false">
-                                    <use href="#ico-figma" />
-                                </svg>Figma</li>
-                        </ul>
-                    </div>
-
-                </aside>
+            <div class="clientes">
+                <p id="clientes-titulo" class="rotulo"><span data-lang="pt">Empresas que confiam no meu
+                        trabalho</span><span data-lang="en">Companies that trust my work</span></p>
+                <div class="logos" role="region" aria-labelledby="clientes-titulo" tabindex="0">
+                    <ul class="logos-faixa">
+                        <li><img src="logos/financial-experts.png" alt="Financial Experts" width="129" height="48"
+                                decoding="async"></li>
+                        <li><img src="logos/veriseal.png" alt="VeriSeal" width="190" height="48" decoding="async">
+                        </li>
+                        <li><img src="logos/seven.png" alt="Seven Incorporadora e Construtora" width="111"
+                                height="48" decoding="async"></li>
+                        <li><img src="logos/new-edtech.png" alt="New Edtech" width="120" height="48"
+                                decoding="async"></li>
+                        <li><img src="logos/bs-fisio.png" alt="BS Físio" width="71" height="48" decoding="async">
+                        </li>
+                        <li><img src="logos/dr-igor.png" alt="Dr. Igor Nascimento" width="129" height="48"
+                                decoding="async"></li>
+                        <li><img src="logos/priscilla-rezende.png" alt="Priscilla Rezende" width="154" height="48"
+                                decoding="async"></li>
+                        <li><img src="logos/visual-code-devs.png" alt="Visual Code Devs" width="151" height="48"
+                                decoding="async"></li>
+                        <li><img src="logos/sello.png" alt="Sello" width="109" height="48" decoding="async"></li>
+                        <li><img src="logos/simply-sun.png" alt="Simply Sun Energia Renovável" width="137"
+                                height="48" decoding="async"></li>
+                        <li><img src="logos/bio-health-center.png" alt="Bio Health Center" width="87" height="48"
+                                decoding="async"></li>
+                        <li><img src="logos/pin.png" alt="PIN Soluções Digitais" width="66" height="48"
+                                decoding="async"></li>
+                        <li><img src="logos/despachantes-mentor.png" alt="Despachantes Mentor" width="224"
+                                height="48" decoding="async"></li>
+                    </ul>
+                    <!-- Cópia da faixa para o loop não ter emenda (o java.js cria
+                     uma terceira). Leitores de tela ignoram. -->
+                    <ul class="logos-faixa" aria-hidden="true">
+                        <li><img src="logos/financial-experts.png" alt="" width="129" height="48" decoding="async">
+                        </li>
+                        <li><img src="logos/veriseal.png" alt="" width="190" height="48" decoding="async"></li>
+                        <li><img src="logos/seven.png" alt="" width="111" height="48" decoding="async"></li>
+                        <li><img src="logos/new-edtech.png" alt="" width="120" height="48" decoding="async"></li>
+                        <li><img src="logos/bs-fisio.png" alt="" width="71" height="48" decoding="async"></li>
+                        <li><img src="logos/dr-igor.png" alt="" width="129" height="48" decoding="async"></li>
+                        <li><img src="logos/priscilla-rezende.png" alt="" width="154" height="48" decoding="async">
+                        </li>
+                        <li><img src="logos/visual-code-devs.png" alt="" width="151" height="48" decoding="async">
+                        </li>
+                        <li><img src="logos/sello.png" alt="" width="109" height="48" decoding="async"></li>
+                        <li><img src="logos/simply-sun.png" alt="" width="137" height="48" decoding="async"></li>
+                        <li><img src="logos/bio-health-center.png" alt="" width="87" height="48" decoding="async">
+                        </li>
+                        <li><img src="logos/pin.png" alt="" width="66" height="48" decoding="async"></li>
+                        <li><img src="logos/despachantes-mentor.png" alt="" width="224" height="48"
+                                decoding="async"></li>
+                    </ul>
+                </div>
             </div>
         </section>
 
-        <section class="section" id="contato">
-            <div class="section-head reveal">
-                <h2><span data-lang="pt">Entre em contato comigo</span><span data-lang="en">Get in touch</span></h2>
-                <p>
-                    <span data-lang="pt">Acompanhe minha vida profissional, fale comigo e veja toda minha trajetória.</span>
-                    <span data-lang="en">Follow my professional journey, reach out, and see my full background.</span>
-                </p>
+        <!-- ============================================================
+             TECNOLOGIAS: ícones nascem neutros e ganham a cor da
+             marca no hover (variável --marca em cada classe tec-*)
+             ============================================================ -->
+        <section class="tecnologias" id="tecnologias">
+            <h2 class="tecnologias-titulo reveal"><span data-lang="pt">Minhas tecnologias</span><span
+                    data-lang="en">My technologies</span></h2>
+            <p class="tecnologias-sub mao reveal"><span data-lang="pt">Stack &amp; ferramentas</span><span
+                    data-lang="en">Stack &amp; tools</span></p>
+
+            <div class="pilhas">
+                <div class="pilha reveal">
+                    <h3 class="rotulo"><span data-lang="pt">Linguagens</span><span data-lang="en">Languages</span></h3>
+                    <ul>
+                        <li class="tec-python"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-python" /></svg></span>Python</li>
+                        <li class="tec-csharp"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-csharp" /></svg></span>C#</li>
+                        <li class="tec-javascript"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-javascript" /></svg></span>JavaScript</li>
+                        <li class="tec-java"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-java" /></svg></span>Java</li>
+                        <li class="tec-html"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-html" /></svg></span>HTML</li>
+                        <li class="tec-css"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-css" /></svg></span>CSS</li>
+                        <li class="tec-sql"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-sql" /></svg></span>SQL</li>
+                    </ul>
+                </div>
+
+                <div class="pilha reveal">
+                    <h3 class="rotulo">Front-end &amp; design</h3>
+                    <ul>
+                        <li class="tec-react"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-react" /></svg></span>React</li>
+                        <li class="tec-tailwind"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-tailwind" /></svg></span>Tailwind CSS</li>
+                        <li class="tec-threejs"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-threejs" /></svg></span>Three.js</li>
+                        <li class="tec-svg"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-svg" /></svg></span>SVG</li>
+                        <li class="tec-figma"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-figma" /></svg></span>Figma</li>
+                    </ul>
+                </div>
+
+                <div class="pilha reveal">
+                    <h3 class="rotulo"><span data-lang="pt">Back-end &amp; dados</span><span data-lang="en">Back end
+                            &amp; data</span></h3>
+                    <ul>
+                        <li class="tec-supabase"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-supabase" /></svg></span>Supabase</li>
+                        <li class="tec-postgresql"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-postgresql" /></svg></span>PostgreSQL</li>
+                        <li class="tec-mysql"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-mysql" /></svg></span>MySQL</li>
+                        <li class="tec-funcao"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-funcao" /></svg></span>Edge Functions</li>
+                        <li class="tec-api"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-api" /></svg></span><span data-lang="pt">APIs REST</span><span data-lang="en">REST APIs</span></li>
+                        <li class="tec-swagger"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-swagger" /></svg></span>Swagger</li>
+                        <li class="tec-dbeaver"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-dbeaver" /></svg></span>DBeaver</li>
+                    </ul>
+                </div>
+
+                <div class="pilha reveal">
+                    <h3 class="rotulo">Dev &amp; infra</h3>
+                    <ul>
+                        <li class="tec-docker"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-docker" /></svg></span>Docker</li>
+                        <li class="tec-github"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-github" /></svg></span>GitHub</li>
+                        <li class="tec-gitlab"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-gitlab" /></svg></span>GitLab</li>
+                        <li class="tec-vercel"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-vercel" /></svg></span>Vercel</li>
+                        <li class="tec-wordpress"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-wordpress" /></svg></span>WordPress</li>
+                        <li class="tec-elementor"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-elementor" /></svg></span>Elementor</li>
+                        <li class="tec-linux"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-linux" /></svg></span>Linux</li>
+                        <li class="tec-claude"><span class="tec-bola"><svg aria-hidden="true" focusable="false"><use href="#ico-claude" /></svg></span>Claude Code</li>
+                    </ul>
+                </div>
             </div>
+        </section>
 
-            <div class="contact-grid">
+        <!-- ============================================================
+             CONTATO (fecha a página, no lugar do antigo rodapé)
+             ============================================================ -->
+        <section class="contato" id="contato">
+            <h2 class="contato-titulo reveal"><span data-lang="pt">Contato</span><span data-lang="en">Contact</span>
+            </h2>
+            <p class="contato-chamada reveal">
+                <span data-lang="pt">Está contratando para o seu time? Fale comigo ou
+                    <a href="https://www.linkedin.com/in/guilhermerezendesa/" target="_blank" rel="noopener">veja minha
+                        trajetória no LinkedIn</a>.</span>
+                <span data-lang="en">Hiring for your team? Get in touch or
+                    <a href="https://www.linkedin.com/in/guilhermerezendesa/" target="_blank" rel="noopener">see my
+                        background on LinkedIn</a>.</span>
+            </p>
 
-                <a class="contact-card reveal"
-                    href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=guilhermerezende00@gmail.com"
-                    target="_blank" rel="noopener">
-                    <img src="gmail.png" alt="" width="26" height="26">
-                    <span class="contact-label"><span data-lang="pt">E-mail</span><span
-                            data-lang="en">Email</span></span>
-                    <span class="contact-value">guilhermerezende00<wbr>@gmail.com</span>
-                </a>
+            <div class="contato-grade">
+                <div class="contato-dados reveal">
+                    <p class="rotulo">E-mail</p>
+                    <a class="contato-valor"
+                        href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=guilhermerezende00@gmail.com"
+                        target="_blank" rel="noopener">guilhermerezende00<wbr>@gmail.com</a>
 
-                <a class="contact-card reveal" href="https://wa.me/5531999224466" target="_blank" rel="noopener">
-                    <img src="wpp.png" alt="" width="26" height="26">
-                    <span class="contact-label">WhatsApp</span>
-                    <span class="contact-value"><span data-lang="pt">(31) 99922-4466</span><span
-                            data-lang="en">+55 31 99922-4466</span></span>
-                </a>
+                    <p class="rotulo">WhatsApp</p>
+                    <a class="contato-valor" href="https://wa.me/5531999224466" target="_blank" rel="noopener"><span
+                            data-lang="pt">(31) 99922-4466</span><span data-lang="en">+55 31 99922-4466</span></a>
+                </div>
 
-                <a class="contact-card reveal" href="https://www.linkedin.com/in/guilhermerezendesa/" target="_blank"
-                    rel="noopener">
-                    <img src="linkedin.png.png" alt="" width="26" height="26">
-                    <span class="contact-label">LinkedIn</span>
-                    <span class="contact-value">/guilhermerezendesa</span>
-                </a>
+                <div class="contato-redes reveal">
+                    <p class="rotulo">Social</p>
+                    <ul>
+                        <li><a href="https://github.com/guilhermerezende-hub" target="_blank" rel="noopener">GitHub
+                                <svg aria-hidden="true" focusable="false"><use href="#ico-seta" /></svg></a></li>
+                        <li><a href="https://www.linkedin.com/in/guilhermerezendesa/" target="_blank"
+                                rel="noopener">LinkedIn <svg aria-hidden="true" focusable="false"><use href="#ico-seta" /></svg></a></li>
+                        <li><a href="https://wa.me/5531999224466" target="_blank" rel="noopener">WhatsApp
+                                <svg aria-hidden="true" focusable="false"><use href="#ico-seta" /></svg></a></li>
+                        <li><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=guilhermerezende00@gmail.com"
+                                target="_blank" rel="noopener">E-mail <svg aria-hidden="true" focusable="false"><use href="#ico-seta" /></svg></a></li>
+                    </ul>
+                </div>
 
-                <a class="contact-card reveal" href="https://github.com/guilhermerezende-hub" target="_blank"
-                    rel="noopener">
-                    <svg viewBox="0 0 16 16" width="26" height="26" aria-hidden="true" focusable="false">
-                        <path
-                            d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
-                    </svg>
-                    <span class="contact-label">GitHub</span>
-                    <span class="contact-value">/guilhermerezende-hub</span>
-                </a>
-
+                <div class="contato-assinatura reveal">
+                    <p class="mao"><span data-lang="pt">Desenvolvido por</span><span data-lang="en">Built by</span>
+                        <span class="ouro">Guilherme</span></p>
+                    <p class="contato-direitos">© 2026 Guilherme Rezende de Sá.<br><span data-lang="pt">Todos os
+                            direitos reservados.</span><span data-lang="en">All rights reserved.</span></p>
+                </div>
             </div>
         </section>
 
     </main>
 
-    <footer class="site-footer">
-        <img src="logo-gr.png" alt="" width="22" height="24">
-        <p>© 2026 Guilherme Rezende de Sá. <span data-lang="pt">Todos os direitos reservados.</span><span
-                data-lang="en">All rights reserved.</span></p>
-    </footer>
-
-    <!-- Ícones usados com <use href="#ico-...">: as tecnologias do Sobre
-     (Simple Icons; o Java vem do Devicon) e o WhatsApp do botão da home.
-     Nascem sem cor própria e herdam currentColor do CSS. -->
+    <!-- Ícones usados com <use href="#ico-...">: tecnologias e redes (Simple
+     Icons; o Java vem do Devicon) e alguns desenhados em traço. Nascem sem
+     cor própria e herdam currentColor do CSS. -->
     <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
         <symbol id="ico-whatsapp" viewBox="0 0 24 24">
             <path
                 d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+        </symbol>
+        <symbol id="ico-linkedin" viewBox="0 0 24 24">
+            <path
+                d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+        </symbol>
+        <symbol id="ico-email" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="4.5" width="19" height="15" rx="3" />
+                <path d="m3.5 7 8.5 6.2L20.5 7" />
+            </g>
+        </symbol>
+        <symbol id="ico-seta" viewBox="0 0 24 24">
+            <path d="M7 17 17 7M8.5 7H17v8.5" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round" />
+        </symbol>
+        <symbol id="ico-ampliar" viewBox="0 0 24 24">
+            <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round" />
         </symbol>
         <symbol id="ico-python" viewBox="0 0 24 24">
             <path
@@ -1091,6 +1541,29 @@
             <path
                 d="M15.852 8.981h-4.588V0h4.588c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.491-4.49 4.491zM12.735 7.51h3.117c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-3.117V7.51zm0 1.471H8.148c-2.476 0-4.49-2.014-4.49-4.49S5.672 0 8.148 0h4.588v8.981zm-4.587-7.51c-1.665 0-3.019 1.355-3.019 3.019s1.354 3.02 3.019 3.02h3.117V1.471H8.148zm4.587 15.019H8.148c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h4.588v8.98zM8.148 8.981c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h3.117V8.981H8.148zM8.172 24c-2.489 0-4.515-2.014-4.515-4.49s2.014-4.49 4.49-4.49h4.588v4.441c0 2.503-2.047 4.539-4.563 4.539zm-.024-7.51a3.023 3.023 0 0 0-3.019 3.019c0 1.665 1.365 3.019 3.044 3.019 1.705 0 3.093-1.376 3.093-3.068v-2.97H8.148zm7.704 0h-.098c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h.098c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.49-4.49 4.49zm-.097-7.509c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h.098c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-.098z" />
         </symbol>
+        <symbol id="ico-postgresql" viewBox="0 0 24 24">
+            <path
+                d="M23.5594 14.7228a.5269.5269 0 0 0-.0563-.1191c-.139-.2632-.4768-.3418-1.0074-.2321-1.6533.3411-2.2935.1312-2.5256-.0191 1.342-2.0482 2.445-4.522 3.0411-6.8297.2714-1.0507.7982-3.5237.1222-4.7316a1.5641 1.5641 0 0 0-.1509-.235C21.6931.9086 19.8007.0248 17.5099.0005c-1.4947-.0158-2.7705.3461-3.1161.4794a9.449 9.449 0 0 0-.5159-.0816 8.044 8.044 0 0 0-1.3114-.1278c-1.1822-.0184-2.2038.2642-3.0498.8406-.8573-.3211-4.7888-1.645-7.2219.0788C.9359 2.1526.3086 3.8733.4302 6.3043c.0409.818.5069 3.334 1.2423 5.7436.4598 1.5065.9387 2.7019 1.4334 3.582.553.9942 1.1259 1.5933 1.7143 1.7895.4474.1491 1.1327.1441 1.8581-.7279.8012-.9635 1.5903-1.8258 1.9446-2.2069.4351.2355.9064.3625 1.39.3772a.0569.0569 0 0 0 .0004.0041 11.0312 11.0312 0 0 0-.2472.3054c-.3389.4302-.4094.5197-1.5002.7443-.3102.064-1.1344.2339-1.1464.8115-.0025.1224.0329.2309.0919.3268.2269.4231.9216.6097 1.015.6331 1.3345.3335 2.5044.092 3.3714-.6787-.017 2.231.0775 4.4174.3454 5.0874.2212.5529.7618 1.9045 2.4692 1.9043.2505 0 .5263-.0291.8296-.0941 1.7819-.3821 2.5557-1.1696 2.855-2.9059.1503-.8707.4016-2.8753.5388-4.1012.0169-.0703.0357-.1207.057-.1362.0007-.0005.0697-.0471.4272.0307a.3673.3673 0 0 0 .0443.0068l.2539.0223.0149.001c.8468.0384 1.9114-.1426 2.5312-.4308.6438-.2988 1.8057-1.0323 1.5951-1.6698zM2.371 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zm6.0072 5.0871c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zm2.094-3.988-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zm7.3637 4.5725c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zm.8905-1.6211c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zm.5695-9.2712c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zm.2284 7.0137a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zm-8.8166-6.1162c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zm7.9305-.4114c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z" />
+        </symbol>
+        <symbol id="ico-mysql" viewBox="0 0 24 24">
+            <path
+                d="M16.405 5.501c-.115 0-.193.014-.274.033v.013h.014c.054.104.146.18.214.273.054.107.1.214.154.32l.014-.015c.094-.066.14-.172.14-.333-.04-.047-.046-.094-.08-.14-.04-.067-.126-.1-.18-.153zM5.77 18.695h-.927a50.854 50.854 0 00-.27-4.41h-.008l-1.41 4.41H2.45l-1.4-4.41h-.01a72.892 72.892 0 00-.195 4.41H0c.055-1.966.192-3.81.41-5.53h1.15l1.335 4.064h.008l1.347-4.064h1.095c.242 2.015.384 3.86.428 5.53zm4.017-4.08c-.378 2.045-.876 3.533-1.492 4.46-.482.716-1.01 1.073-1.583 1.073-.153 0-.34-.046-.566-.138v-.494c.11.017.24.026.386.026.268 0 .483-.075.647-.222.197-.18.295-.382.295-.605 0-.155-.077-.47-.23-.944L6.23 14.615h.91l.727 2.36c.164.536.233.91.205 1.123.4-1.064.678-2.227.835-3.483zm12.325 4.08h-2.63v-5.53h.885v4.85h1.745zm-3.32.135l-1.016-.5c.09-.076.177-.158.255-.25.433-.506.648-1.258.648-2.253 0-1.83-.718-2.746-2.155-2.746-.704 0-1.254.232-1.65.697-.43.508-.646 1.256-.646 2.245 0 .972.19 1.686.574 2.14.35.41.877.615 1.583.615.264 0 .506-.033.725-.098l1.325.772.36-.622zM15.5 17.588c-.225-.36-.337-.94-.337-1.736 0-1.393.424-2.09 1.27-2.09.443 0 .77.167.977.5.224.362.336.936.336 1.723 0 1.404-.424 2.108-1.27 2.108-.445 0-.77-.167-.978-.5zm-1.658-.425c0 .47-.172.856-.516 1.156-.344.3-.803.45-1.384.45-.543 0-1.064-.172-1.573-.515l.237-.476c.438.22.833.328 1.19.328.332 0 .593-.073.783-.22a.754.754 0 00.3-.615c0-.33-.23-.61-.648-.845-.388-.213-1.163-.657-1.163-.657-.422-.307-.632-.636-.632-1.177 0-.45.157-.81.47-1.085.315-.278.72-.415 1.22-.415.512 0 .98.136 1.4.41l-.213.476a2.726 2.726 0 00-1.064-.23c-.283 0-.502.068-.654.206a.685.685 0 00-.248.524c0 .328.234.61.666.85.393.215 1.187.67 1.187.67.433.305.648.63.648 1.168zm9.382-5.852c-.535-.014-.95.04-1.297.188-.1.04-.26.04-.274.167.055.053.063.14.11.214.08.134.218.313.346.407.14.11.28.216.427.31.26.16.555.255.81.416.145.094.293.213.44.313.073.05.12.14.214.172v-.02c-.046-.06-.06-.147-.105-.214-.067-.067-.134-.127-.2-.193a3.223 3.223 0 00-.695-.675c-.214-.146-.682-.35-.77-.595l-.013-.014c.146-.013.32-.066.46-.106.227-.06.435-.047.67-.106.106-.027.213-.06.32-.094v-.06c-.12-.12-.21-.283-.334-.395a8.867 8.867 0 00-1.104-.823c-.21-.134-.476-.22-.697-.334-.08-.04-.214-.06-.26-.127-.12-.146-.19-.34-.275-.514a17.69 17.69 0 01-.547-1.163c-.12-.262-.193-.523-.34-.763-.69-1.137-1.437-1.826-2.586-2.5-.247-.14-.543-.2-.856-.274-.167-.008-.334-.02-.5-.027-.11-.047-.216-.174-.31-.235-.38-.24-1.364-.76-1.644-.072-.18.434.267.862.422 1.082.115.153.26.328.34.5.047.116.06.235.107.356.106.294.207.622.347.897.073.14.153.287.247.413.054.073.146.107.167.227-.094.136-.1.334-.154.5-.24.757-.146 1.693.194 2.25.107.166.362.534.703.393.3-.12.234-.5.32-.835.02-.08.007-.133.048-.187v.015c.094.188.188.367.274.555.206.328.566.668.867.895.16.12.287.328.487.402v-.02h-.015c-.043-.058-.1-.086-.154-.133a3.445 3.445 0 01-.35-.4 8.76 8.76 0 01-.747-1.218c-.11-.21-.202-.436-.29-.643-.04-.08-.04-.2-.107-.24-.1.146-.247.273-.32.453-.127.288-.14.642-.188 1.01-.027.007-.014 0-.027.014-.214-.052-.287-.274-.367-.46-.2-.475-.233-1.238-.06-1.785.047-.14.247-.582.167-.716-.042-.127-.174-.2-.247-.303a2.478 2.478 0 01-.24-.427c-.16-.374-.24-.788-.414-1.162-.08-.173-.22-.354-.334-.513-.127-.18-.267-.307-.368-.52-.033-.073-.08-.194-.027-.274.014-.054.042-.075.094-.09.088-.072.335.022.422.062.247.1.455.194.662.334.094.066.195.193.315.226h.14c.214.047.455.014.655.073.355.114.675.28.962.46a5.953 5.953 0 012.085 2.286c.08.154.115.295.188.455.14.33.313.663.455.982.14.315.275.636.476.897.1.14.502.213.682.286.133.06.34.115.46.188.23.14.454.3.67.454.11.076.443.243.463.378z" />
+        </symbol>
+        <symbol id="ico-vercel" viewBox="0 0 24 24">
+            <path d="m12 1.608 12 20.784H0Z" />
+        </symbol>
+        <symbol id="ico-threejs" viewBox="0 0 24 24">
+            <path
+                d="M.38 0a.268.268 0 0 0-.256.332l2.894 11.716a.268.268 0 0 0 .01.04l2.89 11.708a.268.268 0 0 0 .447.128L23.802 7.15a.268.268 0 0 0-.112-.45l-5.784-1.667a.268.268 0 0 0-.123-.035L6.38 1.715a.268.268 0 0 0-.144-.04L.456.01A.268.268 0 0 0 .38 0zm.374.654L5.71 2.08 1.99 5.664zM6.61 2.34l4.864 1.4-3.65 3.515zm-.522.12l1.217 4.926-4.877-1.4zm6.28 1.538l4.878 1.404-3.662 3.53zm-.52.13l1.208 4.9-4.853-1.392zm6.3 1.534l4.947 1.424-3.715 3.574zm-.524.12l1.215 4.926-4.876-1.398zm-15.432.696l4.964 1.424-3.726 3.586zM8.047 8.15l4.877 1.4-3.66 3.527zm-.518.137l1.236 5.017-4.963-1.432zm6.274 1.535l4.965 1.425-3.73 3.586zm-.52.127l1.235 5.012-4.958-1.43zm-9.63 2.438l4.873 1.406-3.656 3.523zm5.854 1.687l4.863 1.403-3.648 3.51zm-.54.04l1.214 4.927-4.875-1.4zm-3.896 4.02l5.037 1.442-3.782 3.638z" />
+        </symbol>
+        <symbol id="ico-svg" viewBox="0 0 24 24">
+            <path
+                d="M12 0c-1.497 0-2.749.965-3.248 2.17a3.45 3.45 0 00-.238 1.416 3.459 3.459 0 00-1.168-.834 3.508 3.508 0 00-1.463-.256 3.513 3.513 0 00-2.367 1.02c-1.06 1.058-1.263 2.625-.764 3.83.179.432.47.82.82 1.154a3.49 3.49 0 00-1.402.252C.965 9.251 0 10.502 0 12c0 1.497.965 2.749 2.17 3.248.437.181.924.25 1.414.236-.357.338-.65.732-.832 1.17-.499 1.205-.295 2.772.764 3.83 1.058 1.06 2.625 1.263 3.83.764.437-.181.83-.476 1.168-.832-.014.49.057.977.238 1.414C9.251 23.035 10.502 24 12 24c1.497 0 2.749-.965 3.248-2.17a3.45 3.45 0 00.238-1.416c.338.356.73.653 1.168.834 1.205.499 2.772.295 3.83-.764 1.06-1.058 1.263-2.625.764-3.83a3.459 3.459 0 00-.834-1.168 3.45 3.45 0 001.416-.238C23.035 14.749 24 13.498 24 12c0-1.497-.965-2.749-2.17-3.248a3.455 3.455 0 00-1.414-.236c.357-.338.65-.732.832-1.17.499-1.205.295-2.772-.764-3.83a3.513 3.513 0 00-2.367-1.02 3.508 3.508 0 00-1.463.256c-.437.181-.83.475-1.168.832a3.45 3.45 0 00-.238-1.414C14.749.965 13.498 0 12 0zm-.041 1.613a1.902 1.902 0 011.387 3.246v3.893L16.098 6A1.902 1.902 0 1118 7.902l-2.752 2.752h3.893a1.902 1.902 0 110 2.692h-3.893L18 16.098A1.902 1.902 0 1116.098 18l-2.752-2.752v3.893a1.902 1.902 0 11-2.692 0v-3.893L7.902 18A1.902 1.902 0 116 16.098l2.752-2.752H4.859a1.902 1.902 0 110-2.692h3.893L6 7.902A1.902 1.902 0 117.902 6l2.752 2.752V4.859a1.902 1.902 0 011.305-3.246z" />
+        </symbol>
+        <symbol id="ico-claude" viewBox="0 0 24 24">
+            <path
+                d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z" />
+        </symbol>
         <!-- Conceitos sem logo oficial: desenhados em traço -->
         <symbol id="ico-sql" viewBox="0 0 24 24">
             <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1110,9 +1583,18 @@
                     d="M8.5 4H8a2.5 2.5 0 0 0-2.5 2.5v3A2.5 2.5 0 0 1 3 12a2.5 2.5 0 0 1 2.5 2.5v3A2.5 2.5 0 0 0 8 20h.5M15.5 4h.5a2.5 2.5 0 0 1 2.5 2.5v3a2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0-2.5 2.5v3a2.5 2.5 0 0 1-2.5 2.5h-.5" />
             </g>
         </symbol>
+        <symbol id="ico-planilha" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3.5" width="18" height="17" rx="3" />
+                <path d="M3 9.5h18M3 15h18M9.5 9.5v11" />
+            </g>
+        </symbol>
     </svg>
 
     <script src="java.js" defer></script>
+    <!-- Navegador antigo, sem módulos: sem 3D, a foto entra no lugar -->
+    <script nomodule>document.documentElement.className += " sem-3d";</script>
+    <script type="module" src="boneco.js"></script>
 </body>
 
 </html>
