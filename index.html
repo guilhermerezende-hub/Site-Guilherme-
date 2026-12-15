@@ -78,8 +78,20 @@
 
         <div class="header-actions">
             <div class="lang-switch" role="group" aria-label="Idioma / Language">
-                <button type="button" data-set-lang="pt" lang="pt-br" title="Português">PT</button>
-                <button type="button" data-set-lang="en" lang="en" title="English">EN</button>
+                <!-- Globo: deixa claro que o seletor é de idioma -->
+                <svg class="lang-icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"
+                    focusable="false">
+                    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9.5" />
+                        <path
+                            d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5c-2.6-2.8-3.9-6-3.9-9.5s1.3-6.7 3.9-9.5z" />
+                    </g>
+                </svg>
+                <button type="button" data-set-lang="pt" lang="pt-br" title="Ver o site em português"
+                    aria-label="Português">PT</button>
+                <button type="button" data-set-lang="en" lang="en" title="View the site in English"
+                    aria-label="English">EN</button>
             </div>
 
             <nav class="site-social" aria-label="Redes sociais" data-en-aria-label="Social media">

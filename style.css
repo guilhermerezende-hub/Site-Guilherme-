@@ -142,9 +142,20 @@ html[lang="en"] [data-lang="pt"] { display: none !important; }
    vem do <html lang>, então já nasce certo, antes do java.js. */
 .lang-switch {
     display: flex;
-    padding: 3px;
+    align-items: center;
+    gap: 2px;
+    padding: 3px 3px 3px 11px;
     border: 1px solid var(--border);
     border-radius: 100px;
+    transition: border-color 0.3s var(--ease);
+}
+
+.lang-switch:hover { border-color: var(--border-strong); }
+
+.lang-icon {
+    flex: none;
+    margin-right: 5px;
+    color: var(--text-2);
 }
 
 .lang-switch button {
