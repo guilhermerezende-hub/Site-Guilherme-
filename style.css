@@ -321,7 +321,7 @@ img, video { display: block; max-width: 100%; }
     height: auto;
     aspect-ratio: 4 / 5;
     object-fit: cover;
-    object-position: 0% 50%;
+    object-position: 50% 50%;
 }
 
 /* Escurece a base (onde fica o selo) e a borda direita da foto */
