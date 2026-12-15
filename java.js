@@ -62,18 +62,78 @@
     }
 
     /* --------------------------------------------------------
-       Contador de cada categoria: conta os cartões da grade
-       logo abaixo do cabeçalho. Adicionou ou tirou um projeto
-       do HTML, o número se ajusta sozinho.
+       Idioma PT/EN. Quem decide o idioma inicial é o script no
+       <head>; os textos visíveis trocam só pelo CSS (data-lang).
+       Aqui fica o que o CSS não alcança: título da aba, meta
+       description, aria-labels (data-en-aria-label) e os
+       contadores de projetos, além do botão PT/EN.
        -------------------------------------------------------- */
-    document.querySelectorAll(".group-head").forEach(function (head) {
-        var contador = head.querySelector(".group-count");
-        var grade = head.nextElementSibling;
-        if (!contador || !grade || !grade.classList.contains("projects")) return;
+    function idiomaAtual() {
+        return document.documentElement.lang === "en" ? "en" : "pt";
+    }
 
-        var total = grade.querySelectorAll(".card").length;
-        contador.textContent = String(total).padStart(2, "0") +
-                               (total === 1 ? " projeto" : " projetos");
+    function traduzirAtributos(idioma) {
+        ["aria-label", "content"].forEach(function (attr) {
+            document.querySelectorAll("[data-en-" + attr + "]").forEach(function (el) {
+                /* Na primeira vez guarda o português que veio no HTML */
+                if (!el.hasAttribute("data-pt-" + attr)) {
+                    el.setAttribute("data-pt-" + attr, el.getAttribute(attr) || "");
+                }
+                el.setAttribute(attr, el.getAttribute("data-" + idioma + "-" + attr));
+            });
+        });
+
+        var titulo = document.querySelector("title[data-en]");
+        if (titulo) {
+            if (!titulo.dataset.pt) titulo.dataset.pt = titulo.textContent;
+            document.title = idioma === "en" ? titulo.dataset.en : titulo.dataset.pt;
+        }
+    }
+
+    /* Contador de cada categoria: conta os cartões da grade
+       logo abaixo do cabeçalho. Adicionou ou tirou um projeto
+       do HTML, o número se ajusta sozinho. */
+    function atualizarContadores(idioma) {
+        document.querySelectorAll(".group-head").forEach(function (head) {
+            var contador = head.querySelector(".group-count");
+            var grade = head.nextElementSibling;
+            if (!contador || !grade || !grade.classList.contains("projects")) return;
+
+            var total = grade.querySelectorAll(".card").length;
+            var palavra = idioma === "en" ?
+                (total === 1 ? " project" : " projects") :
+                (total === 1 ? " projeto" : " projetos");
+            contador.textContent = String(total).padStart(2, "0") + palavra;
+        });
+    }
+
+    var botoesIdioma = document.querySelectorAll("[data-set-lang]");
+
+    function aplicarIdioma(idioma) {
+        document.documentElement.lang = idioma === "en" ? "en" : "pt-br";
+        traduzirAtributos(idioma);
+        atualizarContadores(idioma);
+        botoesIdioma.forEach(function (botao) {
+            botao.setAttribute("aria-pressed", String(botao.dataset.setLang === idioma));
+        });
+    }
+
+    aplicarIdioma(idiomaAtual());
+
+    botoesIdioma.forEach(function (botao) {
+        botao.addEventListener("click", function () {
+            var idioma = botao.dataset.setLang;
+            aplicarIdioma(idioma);
+            try { localStorage.setItem("idioma", idioma); } catch (e) { /* modo privado */ }
+
+            /* Se chegou por um link com ?lang=, o link passa a refletir
+               a escolha (senão um F5 desfaria a troca). */
+            var url = new URL(location.href);
+            if (url.searchParams.has("lang")) {
+                url.searchParams.set("lang", idioma);
+                history.replaceState(null, "", url);
+            }
+        });
     });
 
     /* Selo da foto na home: soma os projetos de todas as categorias,

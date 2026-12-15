@@ -57,6 +57,12 @@ body {
 
 img, video { display: block; max-width: 100%; }
 
+/* Textos bilíngues: cada trecho existe em <span data-lang="pt"> e
+   <span data-lang="en">, e só aparece a língua do <html lang>, que o
+   script no <head> define antes de a página ser desenhada. */
+html:not([lang="en"]) [data-lang="en"],
+html[lang="en"] [data-lang="pt"] { display: none !important; }
+
 ::selection { background: var(--accent); color: #0a0a0b; }
 
 :focus-visible {
@@ -124,6 +130,43 @@ img, video { display: block; max-width: 100%; }
     font-weight: 600;
     letter-spacing: -0.01em;
     white-space: nowrap;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Seletor PT/EN: mesma altura dos botões redondos ao lado. O ativo
+   vem do <html lang>, então já nasce certo, antes do java.js. */
+.lang-switch {
+    display: flex;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+}
+
+.lang-switch button {
+    min-width: 36px;
+    height: 30px;
+    padding: 0 10px;
+    font: 600 11px/1 var(--mono);
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+    background: transparent;
+    border: 0;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: color 0.3s var(--ease), background 0.3s var(--ease);
+}
+
+.lang-switch button:hover { color: var(--text); }
+
+html:not([lang="en"]) .lang-switch [data-set-lang="pt"],
+html[lang="en"] .lang-switch [data-set-lang="en"] {
+    color: #0a0a0b;
+    background: var(--accent);
 }
 
 /* Redes sociais no lugar do menu */
@@ -785,7 +828,9 @@ img, video { display: block; max-width: 100%; }
     margin-bottom: 3px;
 }
 
-.highlight-list span {
+/* "li > span": só a descrição. Os <span data-lang> do título e da
+   própria descrição não podem herdar esta regra. */
+.highlight-list li > span {
     display: block;
     font-size: 13px;
     line-height: 1.5;
@@ -1036,6 +1081,7 @@ img, video { display: block; max-width: 100%; }
     }
     .brand-name { font-size: 14px; }
     .site-social a { width: 34px; height: 34px; }
+    .lang-switch button { height: 26px; }
 
     html { scroll-padding-top: 120px; }
 
