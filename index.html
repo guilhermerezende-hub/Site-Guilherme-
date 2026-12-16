@@ -469,8 +469,8 @@
              baixa, vira um carrossel de arrastar com o dedo. A seta de
              cada cartão abre o vídeo grande e o texto completo.
              Para incluir um projeto: copie um <article class="projeto">
-             dentro do grupo certo. Números, contador e totais se
-             ajustam sozinhos.
+             dentro do grupo certo (a capa vai em capas/, ver o comentário
+             no java.js). Os totais por empresa se ajustam sozinhos.
              ============================================================ -->
         <section class="projetos" id="projetos" aria-labelledby="projetos-titulo">
             <div class="projetos-palco">
@@ -484,7 +484,6 @@
                                 and in use by real companies.</span><span data-lang="es">Todos los proyectos son de autoría propia y están en uso por empresas reales.</span></p>
                     </div>
                     <div class="projetos-controles">
-                        <p class="projetos-contador" aria-hidden="true"><b>01</b> / <span>15</span></p>
                         <span class="projetos-barra" aria-hidden="true"><i></i></span>
                         <button type="button" class="projetos-seta" data-passo="-1" aria-label="Projeto anterior"
                             data-en-aria-label="Previous project" data-es-aria-label="Proyecto anterior"><svg aria-hidden="true" focusable="false">
@@ -532,18 +531,18 @@
 
                         <article class="projeto" data-grupo="sistemas" aria-labelledby="projeto-gestao">
                             <div class="projeto-midia">
-                                <video src="Sistema de presença vídeo.mp4" muted loop playsinline preload="metadata"
-                                    aria-label="Demonstração do Sistema de Presença"
-                                    data-en-aria-label="Attendance System demo" data-es-aria-label="Demostración del Sistema de Asistencia"></video>
+                                <img class="projeto-capa" src="capas/sistema-de-presenca.webp" width="1200" height="750" loading="lazy"
+                                    decoding="async" alt="Demonstração do Sistema de Presença" data-en-alt="Attendance System demo" data-es-alt="Demostración del Sistema de Asistencia"
+                                    data-video="Sistema de presença vídeo.mp4" data-inicio="capas/sistema-de-presenca-inicio.webp">
                                 <button type="button" class="projeto-abrir" aria-haspopup="dialog"
                                     aria-label="Ver detalhes e vídeo: Sistema de Gestão"
                                     data-en-aria-label="View details and video: Management System" data-es-aria-label="Ver detalles y video: Sistema de Gestión"><svg
                                         aria-hidden="true" focusable="false">
-                                        <use href="#ico-seta" />
+                                        <use href="#ico-play" />
                                     </svg></button>
                             </div>
                             <div class="projeto-corpo">
-                                <p class="projeto-num"><span class="projeto-n">01</span> · Financial Experts</p>
+                                <p class="projeto-empresa">Financial Experts</p>
                                 <h4 id="projeto-gestao"><span data-lang="pt">Sistema de Gestão</span><span
                                         data-lang="en">Management System</span><span
                                         data-lang="es">Sistema de Gestión</span></h4>
@@ -606,18 +605,18 @@
 
                         <article class="projeto" data-grupo="sistemas" aria-labelledby="projeto-fluxo">
                             <div class="projeto-midia">
-                                <video src="Fluxo de Caixa video.mp4" muted loop playsinline preload="metadata"
-                                    aria-label="Demonstração do Meu Fluxo de Caixa"
-                                    data-en-aria-label="My Cash Flow demo" data-es-aria-label="Demostración de Mi Flujo de Caja"></video>
+                                <img class="projeto-capa" src="capas/fluxo-de-caixa.webp" width="1200" height="750" loading="lazy"
+                                    decoding="async" alt="Demonstração do Meu Fluxo de Caixa" data-en-alt="My Cash Flow demo" data-es-alt="Demostración de Mi Flujo de Caja"
+                                    data-video="Fluxo de Caixa video.mp4" data-inicio="capas/fluxo-de-caixa-inicio.webp">
                                 <button type="button" class="projeto-abrir" aria-haspopup="dialog"
                                     aria-label="Ver detalhes e vídeo: Meu Fluxo de Caixa"
                                     data-en-aria-label="View details and video: My Cash Flow" data-es-aria-label="Ver detalles y video: Mi Flujo de Caja"><svg aria-hidden="true"
                                         focusable="false">
-                                        <use href="#ico-seta" />
+                                        <use href="#ico-play" />
                                     </svg></button>
                             </div>
                             <div class="projeto-corpo">
-                                <p class="projeto-num"><span class="projeto-n">02</span> · Financial Experts</p>
+                                <p class="projeto-empresa">Financial Experts</p>
                                 <h4 id="projeto-fluxo"><span data-lang="pt">Meu Fluxo de Caixa</span><span
                                         data-lang="en">My Cash Flow</span><span
                                         data-lang="es">Mi Flujo de Caja</span></h4>
@@ -675,18 +674,18 @@
 
                         <article class="projeto" data-grupo="sistemas" aria-labelledby="projeto-juros">
                             <div class="projeto-midia">
-                                <video src="Calculadora de Juros.mp4" muted loop playsinline preload="metadata"
-                                    aria-label="Demonstração da Calculadora de Juros"
-                                    data-en-aria-label="Interest Calculator demo" data-es-aria-label="Demostración de la Calculadora de Intereses"></video>
+                                <img class="projeto-capa" src="capas/calculadora-de-juros.webp" width="1200" height="750" loading="lazy"
+                                    decoding="async" alt="Demonstração da Calculadora de Juros" data-en-alt="Interest Calculator demo" data-es-alt="Demostración de la Calculadora de Intereses"
+                                    data-video="Calculadora de Juros.mp4" data-inicio="capas/calculadora-de-juros-inicio.webp">
                                 <button type="button" class="projeto-abrir" aria-haspopup="dialog"
                                     aria-label="Ver detalhes e vídeo: Calculadora de Juros"
                                     data-en-aria-label="View details and video: Interest Calculator" data-es-aria-label="Ver detalles y video: Calculadora de Intereses"><svg
                                         aria-hidden="true" focusable="false">
-                                        <use href="#ico-seta" />
+                                        <use href="#ico-play" />
                                     </svg></button>
                             </div>
                             <div class="projeto-corpo">
-                                <p class="projeto-num"><span class="projeto-n">03</span> · Financial Experts</p>
+                                <p class="projeto-empresa">Financial Experts</p>
                                 <h4 id="projeto-juros"><span data-lang="pt">Calculadora de Juros</span><span
                                         data-lang="en">Interest Calculator</span><span
                                         data-lang="es">Calculadora de Intereses</span></h4>
@@ -739,18 +738,18 @@
 
                         <article class="projeto" data-grupo="sistemas" aria-labelledby="projeto-geral">
                             <div class="projeto-midia">
-                                <video src="Sistema Geral.mp4" muted loop playsinline preload="metadata"
-                                    aria-label="Demonstração do Portal Financial Experts"
-                                    data-en-aria-label="Financial Experts Portal demo" data-es-aria-label="Demostración del Portal Financial Experts"></video>
+                                <img class="projeto-capa" src="capas/sistema-geral.webp" width="1200" height="750" loading="lazy"
+                                    decoding="async" alt="Demonstração do Portal Financial Experts" data-en-alt="Financial Experts Portal demo" data-es-alt="Demostración del Portal Financial Experts"
+                                    data-video="Sistema Geral.mp4" data-inicio="capas/sistema-geral-inicio.webp">
                                 <button type="button" class="projeto-abrir" aria-haspopup="dialog"
                                     aria-label="Ver detalhes e vídeo: Sistema Geral"
                                     data-en-aria-label="View details and video: Unified Portal" data-es-aria-label="Ver detalles y video: Sistema General"><svg aria-hidden="true"
                                         focusable="false">
-                                        <use href="#ico-seta" />
+                                        <use href="#ico-play" />
                                     </svg></button>
                             </div>
                             <div class="projeto-corpo">
-                                <p class="projeto-num"><span class="projeto-n">04</span> · Financial Experts</p>
+                                <p class="projeto-empresa">Financial Experts</p>
                                 <h4 id="projeto-geral"><span data-lang="pt">Sistema Geral</span><span
                                         data-lang="en">Unified Portal</span><span
                                         data-lang="es">Sistema General</span></h4>
@@ -807,18 +806,18 @@
 
                         <article class="projeto" data-grupo="sistemas" aria-labelledby="projeto-reunioes">
                             <div class="projeto-midia">
-                                <video src="Gestao de Reunioes.mp4" muted loop playsinline preload="metadata"
-                                    aria-label="Demonstração da Gestão de Reuniões"
-                                    data-en-aria-label="Meeting Management demo" data-es-aria-label="Demostración de la Gestión de Reuniones"></video>
+                                <img class="projeto-capa" src="capas/gestao-de-reunioes.webp" width="1200" height="750" loading="lazy"
+                                    decoding="async" alt="Demonstração da Gestão de Reuniões" data-en-alt="Meeting Management demo" data-es-alt="Demostración de la Gestión de Reuniones"
+                                    data-video="Gestao de Reunioes.mp4" data-inicio="capas/gestao-de-reunioes-inicio.webp">
                                 <button type="button" class="projeto-abrir" aria-haspopup="dialog"
                                     aria-label="Ver detalhes e vídeo: Gestão de Reuniões"
                                     data-en-aria-label="View details and video: Meeting Management" data-es-aria-label="Ver detalles y video: Gestión de Reuniones"><svg
                                         aria-hidden="true" focusable="false">
-                                        <use href="#ico-seta" />
+                                        <use href="#ico-play" />
                                     </svg></button>
                             </div>
                             <div class="projeto-corpo">
-                                <p class="projeto-num"><span class="projeto-n">05</span> · Financial Experts</p>
+                                <p class="projeto-empresa">Financial Experts</p>
                                 <h4 id="projeto-reunioes"><span data-lang="pt">Gestão de Reuniões</span><span
                                         data-lang="en">Meeting Management</span><span
                                         data-lang="es">Gestión de Reuniones</span></h4>
@@ -885,18 +884,18 @@
 
                         <article class="projeto" data-grupo="sistemas" aria-labelledby="projeto-calc">
                             <div class="projeto-midia">
-                                <video src="Calculadora Financeira.mp4" muted loop playsinline preload="metadata"
-                                    aria-label="Demonstração da Calculadora Financeira"
-                                    data-en-aria-label="Financial Calculator demo" data-es-aria-label="Demostración de la Calculadora Financiera"></video>
+                                <img class="projeto-capa" src="capas/calculadora-financeira.webp" width="1200" height="750" loading="lazy"
+                                    decoding="async" alt="Demonstração da Calculadora Financeira" data-en-alt="Financial Calculator demo" data-es-alt="Demostración de la Calculadora Financiera"
+                                    data-video="Calculadora Financeira.mp4" data-inicio="capas/calculadora-financeira-inicio.webp">
                                 <button type="button" class="projeto-abrir" aria-haspopup="dialog"
                                     aria-label="Ver detalhes e vídeo: Calculadora Financeira"
                                     data-en-aria-label="View details and video: Financial Calculator" data-es-aria-label="Ver detalles y video: Calculadora Financiera"><svg
                                         aria-hidden="true" focusable="false">
-                                        <use href="#ico-seta" />
+                                        <use href="#ico-play" />
                                     </svg></button>
                             </div>
                             <div class="projeto-corpo">
-                                <p class="projeto-num"><span class="projeto-n">06</span> · Financial Experts</p>
+                                <p class="projeto-empresa">Financial Experts</p>
                                 <h4 id="projeto-calc"><span data-lang="pt">Calculadora Financeira</span><span
                                         data-lang="en">Financial Calculator</span><span
                                         data-lang="es">Calculadora Financiera</span></h4>
@@ -944,18 +943,18 @@
 
                         <article class="projeto" data-grupo="sistemas" aria-labelledby="projeto-carteira">
                             <div class="projeto-midia">
-                                <video src="Carteira de Investimentos.mp4" muted loop playsinline preload="metadata"
-                                    aria-label="Demonstração da Carteira de Investimentos"
-                                    data-en-aria-label="Investment Portfolio demo" data-es-aria-label="Demostración de la Cartera de Inversiones"></video>
+                                <img class="projeto-capa" src="capas/carteira-de-investimentos.webp" width="1200" height="750" loading="lazy"
+                                    decoding="async" alt="Demonstração da Carteira de Investimentos" data-en-alt="Investment Portfolio demo" data-es-alt="Demostración de la Cartera de Inversiones"
+                                    data-video="Carteira de Investimentos.mp4" data-inicio="capas/carteira-de-investimentos-inicio.webp">
                                 <button type="button" class="projeto-abrir" aria-haspopup="dialog"
                                     aria-label="Ver detalhes e vídeo: Carteira de Investimentos"
                                     data-en-aria-label="View details and video: Investment Portfolio" data-es-aria-label="Ver detalles y video: Cartera de Inversiones"><svg
                                         aria-hidden="true" focusable="false">
-                                        <use href="#ico-seta" />
+                                        <use href="#ico-play" />
                                     </svg></button>
                             </div>
                             <div class="projeto-corpo">
-                                <p class="projeto-num"><span class="projeto-n">07</span> · Financial Experts</p>
+                                <p class="projeto-empresa">Financial Experts</p>
                                 <h4 id="projeto-carteira"><span data-lang="pt">Carteira de Investimentos</span><span
                                         data-lang="en">Investment Portfolio</span><span
                                         data-lang="es">Cartera de Inversiones</span></h4>
@@ -1019,18 +1018,18 @@
 
                         <article class="projeto" data-grupo="sistemas" aria-labelledby="projeto-escolhas">
                             <div class="projeto-midia">
-                                <video src="Simulador de Escolhas.mp4" muted loop playsinline preload="metadata"
-                                    aria-label="Demonstração do Simulador de Escolhas"
-                                    data-en-aria-label="Choices Simulator demo" data-es-aria-label="Demostración del Simulador de Decisiones"></video>
+                                <img class="projeto-capa" src="capas/simulador-de-escolhas.webp" width="1200" height="750" loading="lazy"
+                                    decoding="async" alt="Demonstração do Simulador de Escolhas" data-en-alt="Choices Simulator demo" data-es-alt="Demostración del Simulador de Decisiones"
+                                    data-video="Simulador de Escolhas.mp4" data-inicio="capas/simulador-de-escolhas-inicio.webp">
                                 <button type="button" class="projeto-abrir" aria-haspopup="dialog"
                                     aria-label="Ver detalhes e vídeo: Simulador de Escolhas"
                                     data-en-aria-label="View details and video: Choices Simulator" data-es-aria-label="Ver detalles y video: Simulador de Decisiones"><svg
                                         aria-hidden="true" focusable="false">
-                                        <use href="#ico-seta" />
+                                        <use href="#ico-play" />
                                     </svg></button>
                             </div>
                             <div class="projeto-corpo">
-                                <p class="projeto-num"><span class="projeto-n">08</span> · Financial Experts</p>
+                                <p class="projeto-empresa">Financial Experts</p>
                                 <h4 id="projeto-escolhas"><span data-lang="pt">Simulador de Escolhas</span><span
                                         data-lang="en">Choices Simulator</span><span
                                         data-lang="es">Simulador de Decisiones</span></h4>
@@ -1114,18 +1113,18 @@
 
                         <article class="projeto" data-grupo="veriseal" aria-labelledby="projeto-landing">
                             <div class="projeto-midia">
-                                <video src="VeriSeal Lacre NFC.mp4" muted loop playsinline preload="metadata"
-                                    aria-label="Demonstração da landing page da VeriSeal"
-                                    data-en-aria-label="VeriSeal landing page demo" data-es-aria-label="Demostración de la landing page de VeriSeal"></video>
+                                <img class="projeto-capa" src="capas/veriseal-lacre-nfc.webp" width="1200" height="750" loading="lazy"
+                                    decoding="async" alt="Demonstração da landing page da VeriSeal" data-en-alt="VeriSeal landing page demo" data-es-alt="Demostración de la landing page de VeriSeal"
+                                    data-video="VeriSeal Lacre NFC.mp4" data-inicio="capas/veriseal-lacre-nfc-inicio.webp">
                                 <button type="button" class="projeto-abrir" aria-haspopup="dialog"
                                     aria-label="Ver detalhes e vídeo: Landing Page VeriSeal"
                                     data-en-aria-label="View details and video: VeriSeal Landing Page" data-es-aria-label="Ver detalles y video: Landing Page VeriSeal"><svg
                                         aria-hidden="true" focusable="false">
-                                        <use href="#ico-seta" />
+                                        <use href="#ico-play" />
                                     </svg></button>
                             </div>
                             <div class="projeto-corpo">
-                                <p class="projeto-num"><span class="projeto-n">09</span> · VeriSeal</p>
+                                <p class="projeto-empresa">VeriSeal</p>
                                 <h4 id="projeto-landing"><span data-lang="pt">Landing Page VeriSeal</span><span
                                         data-lang="en">VeriSeal Landing Page</span><span
                                         data-lang="es">Landing Page VeriSeal</span></h4>
@@ -1182,18 +1181,18 @@
 
                         <article class="projeto" data-grupo="veriseal" aria-labelledby="projeto-delivery">
                             <div class="projeto-midia">
-                                <video src="VeriSeal Delivery.mp4" muted loop playsinline preload="metadata"
-                                    aria-label="Demonstração do VeriSeal Delivery"
-                                    data-en-aria-label="VeriSeal Delivery demo" data-es-aria-label="Demostración de VeriSeal Delivery"></video>
+                                <img class="projeto-capa" src="capas/veriseal-delivery.webp" width="1200" height="750" loading="lazy"
+                                    decoding="async" alt="Demonstração do VeriSeal Delivery" data-en-alt="VeriSeal Delivery demo" data-es-alt="Demostración de VeriSeal Delivery"
+                                    data-video="VeriSeal Delivery.mp4" data-inicio="capas/veriseal-delivery-inicio.webp">
                                 <button type="button" class="projeto-abrir" aria-haspopup="dialog"
                                     aria-label="Ver detalhes e vídeo: VeriSeal Delivery"
                                     data-en-aria-label="View details and video: VeriSeal Delivery" data-es-aria-label="Ver detalles y video: VeriSeal Delivery"><svg
                                         aria-hidden="true" focusable="false">
-                                        <use href="#ico-seta" />
+                                        <use href="#ico-play" />
                                     </svg></button>
                             </div>
                             <div class="projeto-corpo">
-                                <p class="projeto-num"><span class="projeto-n">10</span> · VeriSeal</p>
+                                <p class="projeto-empresa">VeriSeal</p>
                                 <h4 id="projeto-delivery">VeriSeal Delivery</h4>
                                 <p class="projeto-sub mao"><span data-lang="pt">E-commerce · Lacre NFC</span><span
                                         data-lang="en">E-commerce · NFC seal</span><span
@@ -1279,18 +1278,18 @@
 
                         <article class="projeto" data-grupo="sites" aria-labelledby="projeto-bsfisio">
                             <div class="projeto-midia">
-                                <video src="BSfisio video.mp4" muted loop playsinline preload="metadata"
-                                    aria-label="Demonstração do site BS Físio"
-                                    data-en-aria-label="BS Físio website demo" data-es-aria-label="Demostración del sitio de BS Físio"></video>
+                                <img class="projeto-capa" src="capas/bs-fisio.webp" width="1200" height="750" loading="lazy"
+                                    decoding="async" alt="Demonstração do site BS Físio" data-en-alt="BS Físio website demo" data-es-alt="Demostración del sitio de BS Físio"
+                                    data-video="BSfisio video.mp4" data-inicio="capas/bs-fisio-inicio.webp">
                                 <button type="button" class="projeto-abrir" aria-haspopup="dialog"
                                     aria-label="Ver detalhes e vídeo: BS Físio"
                                     data-en-aria-label="View details and video: BS Físio" data-es-aria-label="Ver detalles y video: BS Físio"><svg aria-hidden="true"
                                         focusable="false">
-                                        <use href="#ico-seta" />
+                                        <use href="#ico-play" />
                                     </svg></button>
                             </div>
                             <div class="projeto-corpo">
-                                <p class="projeto-num"><span class="projeto-n">11</span> · <span
+                                <p class="projeto-empresa"><span
                                         data-lang="pt">Site</span><span data-lang="en">Website</span><span data-lang="es">Sitio web</span></p>
                                 <h4 id="projeto-bsfisio">BS Físio</h4>
                                 <p class="projeto-sub mao"><span data-lang="pt">Fisioterapia · Hospedagem</span><span
@@ -1321,18 +1320,18 @@
 
                         <article class="projeto" data-grupo="sites" aria-labelledby="projeto-seven">
                             <div class="projeto-midia">
-                                <video src="Seven video.mp4" muted loop playsinline preload="metadata"
-                                    aria-label="Demonstração do site Seven"
-                                    data-en-aria-label="Seven website demo" data-es-aria-label="Demostración del sitio de Seven"></video>
+                                <img class="projeto-capa" src="capas/seven.webp" width="1200" height="750" loading="lazy"
+                                    decoding="async" alt="Demonstração do site Seven" data-en-alt="Seven website demo" data-es-alt="Demostración del sitio de Seven"
+                                    data-video="Seven video.mp4" data-inicio="capas/seven-inicio.webp">
                                 <button type="button" class="projeto-abrir" aria-haspopup="dialog"
                                     aria-label="Ver detalhes e vídeo: Seven Incorporadora e Construtora"
                                     data-en-aria-label="View details and video: Seven Incorporadora e Construtora" data-es-aria-label="Ver detalles y video: Seven Incorporadora e Construtora"><svg
                                         aria-hidden="true" focusable="false">
-                                        <use href="#ico-seta" />
+                                        <use href="#ico-play" />
                                     </svg></button>
                             </div>
                             <div class="projeto-corpo">
-                                <p class="projeto-num"><span class="projeto-n">12</span> · <span
+                                <p class="projeto-empresa"><span
                                         data-lang="pt">Site</span><span data-lang="en">Website</span><span data-lang="es">Sitio web</span></p>
                                 <h4 id="projeto-seven">Seven Incorporadora e Construtora</h4>
                                 <p class="projeto-sub mao"><span data-lang="pt">Construção · Site
@@ -1364,18 +1363,18 @@
 
                         <article class="projeto" data-grupo="sites" aria-labelledby="projeto-new">
                             <div class="projeto-midia">
-                                <video src="New video.mp4" muted loop playsinline preload="metadata"
-                                    aria-label="Demonstração do site New Edtech"
-                                    data-en-aria-label="New Edtech website demo" data-es-aria-label="Demostración del sitio de New Edtech"></video>
+                                <img class="projeto-capa" src="capas/new-edtech.webp" width="1200" height="750" loading="lazy"
+                                    decoding="async" alt="Demonstração do site New Edtech" data-en-alt="New Edtech website demo" data-es-alt="Demostración del sitio de New Edtech"
+                                    data-video="New video.mp4" data-inicio="capas/new-edtech-inicio.webp">
                                 <button type="button" class="projeto-abrir" aria-haspopup="dialog"
                                     aria-label="Ver detalhes e vídeo: New Edtech"
                                     data-en-aria-label="View details and video: New Edtech" data-es-aria-label="Ver detalles y video: New Edtech"><svg aria-hidden="true"
                                         focusable="false">
-                                        <use href="#ico-seta" />
+                                        <use href="#ico-play" />
                                     </svg></button>
                             </div>
                             <div class="projeto-corpo">
-                                <p class="projeto-num"><span class="projeto-n">13</span> · <span
+                                <p class="projeto-empresa"><span
                                         data-lang="pt">Site</span><span data-lang="en">Website</span><span data-lang="es">Sitio web</span></p>
                                 <h4 id="projeto-new">New Edtech</h4>
                                 <p class="projeto-sub mao"><span data-lang="pt">Educação · Site
@@ -1404,18 +1403,18 @@
 
                         <article class="projeto" data-grupo="sites" aria-labelledby="projeto-igor">
                             <div class="projeto-midia">
-                                <video src="Dr video.mp4" muted loop playsinline preload="metadata"
-                                    aria-label="Demonstração do site Dr. Igor"
-                                    data-en-aria-label="Dr. Igor website demo" data-es-aria-label="Demostración del sitio del Dr. Igor"></video>
+                                <img class="projeto-capa" src="capas/dr-igor.webp" width="1200" height="750" loading="lazy"
+                                    decoding="async" alt="Demonstração do site Dr. Igor" data-en-alt="Dr. Igor website demo" data-es-alt="Demostración del sitio del Dr. Igor"
+                                    data-video="Dr video.mp4" data-inicio="capas/dr-igor-inicio.webp">
                                 <button type="button" class="projeto-abrir" aria-haspopup="dialog"
                                     aria-label="Ver detalhes e vídeo: Dr. Igor"
                                     data-en-aria-label="View details and video: Dr. Igor" data-es-aria-label="Ver detalles y video: Dr. Igor"><svg aria-hidden="true"
                                         focusable="false">
-                                        <use href="#ico-seta" />
+                                        <use href="#ico-play" />
                                     </svg></button>
                             </div>
                             <div class="projeto-corpo">
-                                <p class="projeto-num"><span class="projeto-n">14</span> · <span
+                                <p class="projeto-empresa"><span
                                         data-lang="pt">Site</span><span data-lang="en">Website</span><span data-lang="es">Sitio web</span></p>
                                 <h4 id="projeto-igor">Dr. Igor</h4>
                                 <p class="projeto-sub mao"><span data-lang="pt">Odontologia · Contato à mão</span><span
@@ -1446,18 +1445,18 @@
 
                         <article class="projeto" data-grupo="sites" aria-labelledby="projeto-priscilla">
                             <div class="projeto-midia">
-                                <video src="Dra Priscilla video.mp4" muted loop playsinline preload="metadata"
-                                    aria-label="Demonstração do site da Dra. Priscilla"
-                                    data-en-aria-label="Dra. Priscilla website demo" data-es-aria-label="Demostración del sitio de la Dra. Priscilla"></video>
+                                <img class="projeto-capa" src="capas/dra-priscilla.webp" width="1200" height="750" loading="lazy"
+                                    decoding="async" alt="Demonstração do site da Dra. Priscilla" data-en-alt="Dra. Priscilla website demo" data-es-alt="Demostración del sitio de la Dra. Priscilla"
+                                    data-video="Dra Priscilla video.mp4" data-inicio="capas/dra-priscilla-inicio.webp">
                                 <button type="button" class="projeto-abrir" aria-haspopup="dialog"
                                     aria-label="Ver detalhes e vídeo: Dra. Priscilla"
                                     data-en-aria-label="View details and video: Dra. Priscilla" data-es-aria-label="Ver detalles y video: Dra. Priscilla"><svg aria-hidden="true"
                                         focusable="false">
-                                        <use href="#ico-seta" />
+                                        <use href="#ico-play" />
                                     </svg></button>
                             </div>
                             <div class="projeto-corpo">
-                                <p class="projeto-num"><span class="projeto-n">15</span> · <span
+                                <p class="projeto-empresa"><span
                                         data-lang="pt">Site</span><span data-lang="en">Website</span><span data-lang="es">Sitio web</span></p>
                                 <h4 id="projeto-priscilla">Dra. Priscilla</h4>
                                 <p class="projeto-sub mao"><span data-lang="pt">Clínica · Mobile-first</span><span
@@ -1512,48 +1511,84 @@
         </dialog>
 
         <!-- ============================================================
-             EM NÚMEROS: dois bonecos puxam os cubos para o palco.
-             Os números contam os cartões de projeto e as logos abaixo
-             (java.js), então se ajustam sozinhos.
+             COMO EU TRABALHO: quatro etapas, do problema ao ar. Embaixo,
+             a faixa de logos das empresas que confiam no trabalho.
              ============================================================ -->
-        <section class="numeros" id="numeros">
-            <p class="rotulo numeros-rotulo"><span data-lang="pt">Em números</span><span data-lang="en">By the
-                    numbers</span><span data-lang="es">En números</span></p>
-            <h2 class="numeros-titulo">
-                <span data-lang="pt"><span class="ouro">Projetos</span> <em class="mao">×</em> Empresas</span>
-                <span data-lang="en"><span class="ouro">Projects</span> <em class="mao">×</em> Companies</span><span data-lang="es"><span class="ouro">Proyectos</span> <em class="mao">×</em> Empresas</span>
-            </h2>
-            <p class="numeros-sub"><span data-lang="pt">O que eu entreguei, frente a frente.</span><span
-                    data-lang="en">What I've delivered, face to face.</span><span
-                    data-lang="es">Lo que entregué, frente a frente.</span></p>
-
-            <div class="numeros-palco palco" aria-hidden="true">
-                <canvas id="cena-duo"></canvas>
+        <section class="processo" id="processo" aria-labelledby="processo-titulo">
+            <div class="processo-topo">
+                <div>
+                    <p class="rotulo"><span data-lang="pt">Processo</span><span data-lang="en">Process</span><span
+                            data-lang="es">Proceso</span></p>
+                    <h2 class="processo-titulo" id="processo-titulo"><span data-lang="pt">Como eu <em
+                                class="mao risco">trabalho</em></span><span data-lang="en">How I <em
+                                class="mao risco">work</em></span><span data-lang="es">Cómo <em
+                                class="mao risco">trabajo</em></span></h2>
+                </div>
+                <p class="processo-sub"><span data-lang="pt">Do problema ao ar, em quatro etapas. É assim nos
+                        sistemas da Financial Experts e nos sites para clientes.</span><span data-lang="en">From
+                        problem to production, in four steps. It's how I work on the Financial Experts systems and
+                        on client websites.</span><span data-lang="es">Del problema a producción, en cuatro etapas.
+                        Así trabajo en los sistemas de Financial Experts y en los sitios web para clientes.</span></p>
             </div>
 
-            <div class="numeros-dados">
-                <div class="numero">
-                    <p class="numero-nome"><span data-lang="pt">Projetos</span><span data-lang="en">Projects</span><span data-lang="es">Proyectos</span></p>
-                    <p class="numero-quando"><span data-lang="pt">autorais</span><span data-lang="en">built by
-                            me</span><span data-lang="es">propios</span></p>
-                    <p class="numero-valor ouro" data-contar="projetos">15</p>
-                    <p class="numero-unidade"><span data-lang="pt">em uso por empresas reais</span><span
-                            data-lang="en">in use by real companies</span><span
-                            data-lang="es">en uso por empresas reales</span></p>
-                </div>
-                <div class="numero">
-                    <p class="numero-nome"><span data-lang="pt">Empresas</span><span data-lang="en">Companies</span><span data-lang="es">Empresas</span></p>
-                    <p class="numero-quando"><span data-lang="pt">atendidas</span><span data-lang="en">served</span><span data-lang="es">atendidas</span>
-                    </p>
-                    <p class="numero-valor" data-contar="empresas">13</p>
-                    <p class="numero-unidade"><span data-lang="pt">confiam no meu trabalho</span><span
-                            data-lang="en">trust my work</span><span
-                            data-lang="es">confían en mi trabajo</span></p>
-                </div>
-            </div>
-            <p class="numeros-nota"><span data-lang="pt">Projetos: os sistemas e sites desta página · Empresas:
-                    clientes e parceiros abaixo.</span><span data-lang="en">Projects: the systems and websites on this
-                    page · Companies: the clients and partners below.</span><span data-lang="es">Proyectos: los sistemas y sitios web de esta página · Empresas: clientes y socios abajo.</span></p>
+            <ol class="etapas">
+                <li class="etapa reveal" style="--i: 0">
+                    <span class="etapa-icone" aria-hidden="true"><svg focusable="false"><use href="#ico-entender" /></svg></span>
+                    <h3><span data-lang="pt">Entender</span><span data-lang="en">Understand</span><span
+                            data-lang="es">Entender</span></h3>
+                    <p><span data-lang="pt">Antes do código, entendo quem vai usar e o que precisa mudar no dia a
+                            dia. Converso com a equipe, mapeio o fluxo e defino o que entra primeiro.</span><span
+                            data-lang="en">Before any code, I learn who will use it and what needs to change in their
+                            day. I talk to the team, map the flow and decide what comes first.</span><span
+                            data-lang="es">Antes del código, entiendo quién lo va a usar y qué necesita cambiar en su
+                            día a día. Hablo con el equipo, mapeo el flujo y defino qué va primero.</span></p>
+                    <p class="etapa-entrega"><span data-lang="pt">Escopo e prioridades</span><span
+                            data-lang="en">Scope and priorities</span><span data-lang="es">Alcance y
+                            prioridades</span></p>
+                </li>
+                <li class="etapa reveal" style="--i: 1">
+                    <span class="etapa-icone" aria-hidden="true"><svg focusable="false"><use href="#ico-desenhar" /></svg></span>
+                    <h3><span data-lang="pt">Desenhar</span><span data-lang="en">Design</span><span
+                            data-lang="es">Diseñar</span></h3>
+                    <p><span data-lang="pt">Desenho as telas no Figma e modelo o banco de dados antes de construir.
+                            Assim, a interface e os dados nascem pensados juntos.</span><span data-lang="en">I design
+                            the screens in Figma and model the database before building, so the interface and the
+                            data are planned together.</span><span data-lang="es">Diseño las pantallas en Figma y
+                            modelo la base de datos antes de construir. Así, la interfaz y los datos nacen pensados
+                            juntos.</span></p>
+                    <p class="etapa-entrega"><span data-lang="pt">Telas e modelo do banco</span><span
+                            data-lang="en">Screens and data model</span><span data-lang="es">Pantallas y modelo de
+                            datos</span></p>
+                </li>
+                <li class="etapa reveal" style="--i: 2">
+                    <span class="etapa-icone" aria-hidden="true"><svg focusable="false"><use href="#ico-construir" /></svg></span>
+                    <h3><span data-lang="pt">Construir</span><span data-lang="en">Build</span><span
+                            data-lang="es">Construir</span></h3>
+                    <p><span data-lang="pt">Interfaces em JavaScript puro ou React com Tailwind, back-end no
+                            Supabase com Row Level Security e APIs REST documentadas no Swagger.</span><span
+                            data-lang="en">Interfaces in vanilla JavaScript or React with Tailwind, a Supabase back end
+                            with Row Level Security and REST APIs documented in Swagger.</span><span
+                            data-lang="es">Interfaces en JavaScript puro o React con Tailwind, back-end en Supabase
+                            con Row Level Security y APIs REST documentadas en Swagger.</span></p>
+                    <p class="etapa-entrega"><span data-lang="pt">Front, back e API</span><span
+                            data-lang="en">Front end, back end and API</span><span data-lang="es">Front, back y
+                            API</span></p>
+                </li>
+                <li class="etapa reveal" style="--i: 3">
+                    <span class="etapa-icone" aria-hidden="true"><svg focusable="false"><use href="#ico-publicar" /></svg></span>
+                    <h3><span data-lang="pt">Publicar e acompanhar</span><span data-lang="en">Ship and follow
+                            up</span><span data-lang="es">Publicar y acompañar</span></h3>
+                    <p><span data-lang="pt">Publico na Vercel ou na hospedagem do cliente, com tudo versionado no
+                            GitHub, e sigo ajustando com quem usa no dia a dia.</span><span data-lang="en">I deploy to
+                            Vercel or the client's hosting, with everything versioned on GitHub, and keep refining it
+                            with the people who use it every day.</span><span data-lang="es">Publico en Vercel o en el
+                            hosting del cliente, con todo versionado en GitHub, y sigo ajustando con quienes lo usan
+                            a diario.</span></p>
+                    <p class="etapa-entrega"><span data-lang="pt">No ar e em evolução</span><span
+                            data-lang="en">Live and evolving</span><span data-lang="es">En línea y en
+                            evolución</span></p>
+                </li>
+            </ol>
 
             <div class="clientes">
                 <p id="clientes-titulo" class="rotulo"><span data-lang="pt">Empresas que confiam no meu
@@ -1764,6 +1799,31 @@
         <symbol id="ico-fechar" viewBox="0 0 24 24">
             <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2"
                 stroke-linecap="round" />
+        </symbol>
+        <symbol id="ico-play" viewBox="0 0 24 24">
+            <path d="M8.5 5.3v13.4a1 1 0 0 0 1.52.85l10.7-6.7a1 1 0 0 0 0-1.7l-10.7-6.7a1 1 0 0 0-1.52.85Z"
+                fill="currentColor" />
+        </symbol>
+        <!-- Etapas do "Como eu trabalho" -->
+        <symbol id="ico-entender" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="m20 20-4.6-4.6M8 10.5h5M10.5 8v5" />
+            </g>
+        </symbol>
+        <symbol id="ico-desenhar" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+                <path d="M3.5 9h17M9.5 9v10.5" />
+            </g>
+        </symbol>
+        <symbol id="ico-construir" viewBox="0 0 24 24">
+            <path d="m8.5 7.5-4.5 4.5 4.5 4.5M15.5 7.5l4.5 4.5-4.5 4.5M13.6 5l-3.2 14" fill="none"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </symbol>
+        <symbol id="ico-publicar" viewBox="0 0 24 24">
+            <path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5M4.5 14v4a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4" fill="none"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
         </symbol>
         <symbol id="ico-python" viewBox="0 0 24 24">
             <path

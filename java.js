@@ -22,7 +22,7 @@
        o português é guardado em data-pt-*.
        ======================================================== */
     function traduzirAtributos(idioma) {
-        ["aria-label", "content"].forEach(function (attr) {
+        ["aria-label", "content", "alt"].forEach(function (attr) {
             document.querySelectorAll("[data-en-" + attr + "]").forEach(function (el) {
                 if (!el.hasAttribute("data-pt-" + attr)) {
                     el.setAttribute("data-pt-" + attr, el.getAttribute(attr) || "");
@@ -50,29 +50,16 @@
     }
 
     /* ========================================================
-       Contagens: número de cada projeto, total do contador e
-       totais por empresa. Incluiu ou tirou um projeto no HTML,
-       tudo se ajusta sozinho.
+       Totais por empresa (nas abas e na carreira). Incluiu ou
+       tirou um projeto no HTML, eles se ajustam sozinhos. Os
+       cartões não têm número: a ordem é a do HTML.
        ======================================================== */
     var projetos = Array.prototype.slice.call(document.querySelectorAll(".projeto"));
-
-    projetos.forEach(function (cartao, i) {
-        var n = cartao.querySelector(".projeto-n");
-        if (n) n.textContent = doisDigitos(i + 1);
-    });
 
     document.querySelectorAll("[data-contar-grupo]").forEach(function (el) {
         var total = document.querySelectorAll('.projeto[data-grupo="' + el.dataset.contarGrupo + '"]').length;
         el.textContent = el.hasAttribute("data-dois-digitos") ? doisDigitos(total) : String(total);
     });
-
-    var totalContador = document.querySelector(".projetos-contador span");
-    if (totalContador) totalContador.textContent = doisDigitos(projetos.length);
-
-    var totais = {
-        projetos: projetos.length,
-        empresas: document.querySelectorAll(".logos-faixa:not([aria-hidden]) li").length
-    };
 
     /* ========================================================
        Idioma PT/EN/ES. O idioma inicial é decidido no <head>; os
@@ -263,12 +250,11 @@
     /* ========================================================
        Projetos: no computador (tela larga e alta) a página rola
        e a faixa anda para o lado; no celular é um carrossel de
-       arrastar. Contador, barra e empresa ativa seguem os dois.
+       arrastar. A barra e a empresa ativa seguem os dois.
        ======================================================== */
     var secaoProjetos = document.getElementById("projetos");
     var janela = document.querySelector(".trilha-janela");
     var trilha = document.querySelector(".trilha");
-    var contadorAtual = document.querySelector(".projetos-contador b");
     var barra = document.querySelector(".projetos-barra");
     var setas = document.querySelectorAll(".projetos-seta");
     var chips = document.querySelectorAll(".projetos-grupos a");
@@ -329,7 +315,6 @@
 
         if (melhor !== atualProjeto) {
             atualProjeto = melhor;
-            if (contadorAtual) contadorAtual.textContent = doisDigitos(melhor + 1);
             var grupo = projetos[melhor] && projetos[melhor].dataset.grupo;
             chips.forEach(function (chip) {
                 var ativo = chip.dataset.grupo === grupo;
@@ -413,17 +398,53 @@
     }
 
     /* ========================================================
-       Detalhes do projeto: a seta do cartão (ou um clique no
-       vídeo) abre a janela com o vídeo grande e o texto todo
+       Detalhes do projeto: o play do cartão (ou um clique na
+       capa) abre a janela com o vídeo grande e o texto todo.
+       O cartão mostra só a capa (capas/<nome>.webp, um quadro do
+       vídeo); o vídeo só é baixado quando a janela abre. Assim
+       nenhum cartão fica preto esperando vídeo, e os 15 vídeos não
+       disputam a internet da pessoa. Enquanto o vídeo carrega,
+       aparece o primeiro quadro dele (capas/<nome>-inicio.webp).
        ======================================================== */
     var dialogo = document.getElementById("dialogo-projeto");
 
     if (dialogo && typeof dialogo.showModal === "function") {
         var videoGrande = dialogo.querySelector("video");
         var corpoDialogo = dialogo.querySelector(".dialogo-corpo");
+        var midiaDialogo = dialogo.querySelector(".dialogo-midia");
+
+        function tocarGrande() {
+            var tentativa = videoGrande.play();
+            if (tentativa && tentativa.catch) tentativa.catch(function () { /* fica nos controles */ });
+        }
+
+        /* Falhou (rede caiu, servidor demorou): tenta de novo duas
+           vezes antes de desistir; o pôster continua na tela */
+        if (videoGrande) {
+            videoGrande.addEventListener("error", function () {
+                var src = videoGrande.getAttribute("src");
+                var feitas = Number(videoGrande.dataset.tentativas || 0);
+                if (!src || feitas >= 2) return;
+                videoGrande.dataset.tentativas = String(feitas + 1);
+                setTimeout(function () {
+                    if (videoGrande.getAttribute("src") !== src) return;
+                    videoGrande.load();
+                    tocarGrande();
+                }, 900 * (feitas + 1));
+            });
+            /* Carregando: um aro gira sobre o pôster */
+            ["waiting", "loadstart"].forEach(function (ev) {
+                videoGrande.addEventListener(ev, function () {
+                    if (videoGrande.getAttribute("src")) midiaDialogo.classList.add("carregando");
+                });
+            });
+            ["playing", "canplay", "error", "emptied"].forEach(function (ev) {
+                videoGrande.addEventListener(ev, function () { midiaDialogo.classList.remove("carregando"); });
+            });
+        }
 
         function abrirProjeto(cartao) {
-            var video = cartao.querySelector(".projeto-midia video");
+            var capa = cartao.querySelector(".projeto-capa");
             var corpo = cartao.querySelector(".projeto-corpo");
             if (!corpo) return;
 
@@ -436,15 +457,18 @@
             while (copia.firstChild) corpoDialogo.appendChild(copia.firstChild);
             corpoDialogo.scrollTop = 0;
 
-            if (video && videoGrande) {
+            if (capa && videoGrande && capa.dataset.video) {
+                /* São demonstrações sem som: mudo e inline deixam o
+                   Safari do iPhone tocar sozinho */
                 videoGrande.muted = true;
                 videoGrande.defaultMuted = true;
                 videoGrande.playsInline = true;
-                videoGrande.src = video.currentSrc || video.getAttribute("src");
-                videoGrande.setAttribute("aria-label", video.getAttribute("aria-label") || "");
-                try { videoGrande.currentTime = video.currentTime || 0; } catch (e) { /* ainda sem dados */ }
-                var tentativa = videoGrande.play();
-                if (tentativa && tentativa.catch) tentativa.catch(function () { /* fica nos controles */ });
+                videoGrande.loop = true;
+                videoGrande.dataset.tentativas = "0";
+                videoGrande.poster = capa.dataset.inicio || capa.currentSrc || capa.src;
+                videoGrande.src = capa.dataset.video;
+                videoGrande.setAttribute("aria-label", capa.alt || "");
+                tocarGrande();
             }
 
             raiz.classList.add("dialogo-aberto");
@@ -475,40 +499,11 @@
             if (videoGrande) {
                 videoGrande.pause();
                 videoGrande.removeAttribute("src");
+                videoGrande.removeAttribute("poster");
                 videoGrande.load();
             }
         });
     }
-
-    /* ========================================================
-       Em números: os valores contam de 0 até o total quando
-       aparecem na tela
-       ======================================================== */
-    var contadores = document.querySelectorAll("[data-contar]");
-
-    function formatar(n) {
-        return Math.round(n).toLocaleString({ pt: "pt-BR", en: "en-US", es: "es" }[idiomaAtual()]);
-    }
-
-    contadores.forEach(function (el) {
-        var alvo = totais[el.dataset.contar] || 0;
-        el.textContent = formatar(alvo);
-        if (reduzirMovimento() || !("IntersectionObserver" in window)) return;
-
-        el.textContent = "0";
-        var observador = new IntersectionObserver(function (entradas) {
-            if (!entradas[0].isIntersecting) return;
-            observador.disconnect();
-            var inicio = performance.now();
-            var duracao = 1600;
-            (function passo(agora) {
-                var t = limitar((agora - inicio) / duracao, 0, 1);
-                el.textContent = formatar(alvo * (1 - Math.pow(1 - t, 3)));
-                if (t < 1) requestAnimationFrame(passo);
-            })(inicio);
-        }, { threshold: 0.6 });
-        observador.observe(el);
-    });
 
     /* ========================================================
        Menu: marca a seção em que a pessoa está
@@ -519,7 +514,7 @@
         ["o-que-eu-faco", "o-que-eu-faco"],
         ["carreira", "o-que-eu-faco"],
         ["projetos", "projetos"],
-        ["numeros", "projetos"],
+        ["processo", "projetos"],
         ["tecnologias", "projetos"],
         ["contato", "contato"]
     ].map(function (par) {
@@ -686,53 +681,35 @@
     }
 
     /* ========================================================
-       Vídeos dos cartões: tocam sozinhos quando aparecem e pausam
-       fora da tela. São demonstrações mudas, então o autoplay vale
-       mesmo com "Reduzir movimento". Na faixa presa, cartão fora da
-       janela conta como fora da tela.
+       Capas dos cartões: a imagem é leve, mas se ainda assim não
+       carregar (rede ruim), tenta de novo uma vez; o fundo do
+       cartão segura a aparência enquanto isso
        ======================================================== */
-    var videos = document.querySelectorAll(".projeto-midia video");
-    var visiveis = [];
+    var capas = document.querySelectorAll(".projeto-capa");
 
-    function tocar(video) {
-        var p = video.play();
-        if (p && typeof p.catch === "function") {
-            p.catch(function () { /* bloqueado: o toque abaixo tenta de novo */ });
-        }
-    }
-
-    videos.forEach(function (video) {
-        /* O Safari do iPhone só libera autoplay para vídeo mudo e
-           inline: reforça pelas propriedades, não só pelo HTML. */
-        video.muted = true;
-        video.defaultMuted = true;
-        video.playsInline = true;
-        video.setAttribute("webkit-playsinline", "");
+    capas.forEach(function (capa) {
+        capa.addEventListener("error", function () {
+            if (capa.dataset.tentou) return;
+            capa.dataset.tentou = "1";
+            setTimeout(function () { capa.src = capa.getAttribute("src"); }, 1200);
+        });
     });
 
-    if ("IntersectionObserver" in window) {
-        var reprodutor = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-                var video = entry.target;
-                var i = visiveis.indexOf(video);
-                if (entry.isIntersecting) {
-                    if (i === -1) visiveis.push(video);
-                    tocar(video);
-                } else {
-                    if (i !== -1) visiveis.splice(i, 1);
-                    if (!video.paused) video.pause();
-                }
-            });
-        }, { threshold: 0.35 });
-
-        videos.forEach(function (video) { reprodutor.observe(video); });
-
-        /* No Modo Pouca Energia o iPhone bloqueia todo autoplay. Um
-           toque em qualquer lugar da página conta como permissão. */
-        var liberarNoToque = function () {
-            visiveis.forEach(function (video) { if (video.paused) tocar(video); });
-        };
-        document.addEventListener("touchend", liberarNoToque, { passive: true });
-        document.addEventListener("click", liberarNoToque);
+    /* As capas são "lazy" para não pesar na abertura do site, mas
+       na faixa que anda para o lado o navegador só as veria em cima
+       da hora. Quando a seção de projetos chega perto, todas são
+       pedidas de uma vez (são ~560 KB no total). */
+    function carregarCapas() {
+        capas.forEach(function (capa) { capa.loading = "eager"; });
+    }
+    if (secaoProjetos && "IntersectionObserver" in window) {
+        var vigiaCapas = new IntersectionObserver(function (entradas) {
+            if (!entradas[0].isIntersecting) return;
+            vigiaCapas.disconnect();
+            carregarCapas();
+        }, { rootMargin: "150% 0px" });
+        vigiaCapas.observe(secaoProjetos);
+    } else {
+        carregarCapas();
     }
 })();

@@ -802,13 +802,6 @@ html[lang="es"] .idioma [data-set-lang="es"] {
     flex: none;
     padding-bottom: 6px;
 }
-.projetos-contador {
-    font: 700 13px var(--f-mono);
-    letter-spacing: 0.1em;
-    color: var(--texto-3);
-    font-variant-numeric: tabular-nums;
-}
-.projetos-contador b { color: var(--texto); }
 .projetos-barra {
     width: clamp(80px, 10vw, 150px);
     height: 2px;
@@ -904,54 +897,101 @@ html[lang="es"] .idioma [data-set-lang="es"] {
     box-shadow: 0 0 0 1px var(--ouro-fundo), 0 20px 60px -30px rgba(201, 169, 97, 0.45);
 }
 
+/* Mídia do cartão: a capa (um quadro do vídeo) aparece dentro de uma
+   janela de navegador sobre o fundo do cartão, sempre presa no topo e
+   descendo até a borda de baixo. Assim fica bonita em qualquer altura
+   que o cartão tenha, e o vídeo só carrega quando a pessoa clica. */
 .projeto-midia {
+    --respiro: clamp(14px, 1.9vw, 24px);
+    --barra-janela: 20px;
     position: relative;
     flex: none;
     aspect-ratio: 16 / 10;
     border-radius: 12px;
     overflow: hidden;
     cursor: pointer;
+    isolation: isolate;
     background:
-        radial-gradient(120% 120% at 20% 0%, rgba(201, 169, 97, 0.14), transparent 60%),
+        radial-gradient(120% 120% at 20% 0%, rgba(201, 169, 97, 0.2), transparent 60%),
         linear-gradient(160deg, #1c1b19, #0e0e0f);
 }
 [data-theme="claro"] .projeto-midia {
     background:
-        radial-gradient(120% 120% at 20% 0%, rgba(201, 169, 97, 0.25), transparent 60%),
+        radial-gradient(120% 120% at 20% 0%, rgba(201, 169, 97, 0.3), transparent 60%),
         linear-gradient(160deg, #ece7dc, #dcd6ca);
 }
-.projeto-midia video {
-    width: 100%;
-    height: 100%;
+/* Barra da janela, com os três pontinhos */
+.projeto-midia::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: var(--respiro);
+    left: var(--respiro);
+    right: var(--respiro);
+    height: var(--barra-janela);
+    border-radius: 9px 9px 0 0;
+    background:
+        radial-gradient(circle at 12px 50%, #e0605a 3px, transparent 3.6px),
+        radial-gradient(circle at 24px 50%, #e5b54a 3px, transparent 3.6px),
+        radial-gradient(circle at 36px 50%, #5fbf6a 3px, transparent 3.6px),
+        #232326;
+    transition: transform 0.6s var(--ease);
+}
+[data-theme="claro"] .projeto-midia::before {
+    background:
+        radial-gradient(circle at 12px 50%, #e0605a 3px, transparent 3.6px),
+        radial-gradient(circle at 24px 50%, #e5b54a 3px, transparent 3.6px),
+        radial-gradient(circle at 36px 50%, #5fbf6a 3px, transparent 3.6px),
+        #fbfaf7;
+}
+.projeto-capa {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--respiro) + var(--barra-janela));
+    left: var(--respiro);
+    width: calc(100% - 2 * var(--respiro));
+    height: calc(100% - var(--respiro) - var(--barra-janela));
     object-fit: cover;
     object-position: top center;
-    transition: transform 0.7s var(--ease);
+    background: #2a2a2d;
+    box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.7);
+    transition: transform 0.6s var(--ease), filter 0.4s;
 }
-.projeto:hover .projeto-midia video { transform: scale(1.035); }
+[data-theme="claro"] .projeto-capa {
+    background: #fff;
+    box-shadow: 0 24px 50px -22px rgba(60, 45, 20, 0.45);
+}
+.projeto:hover .projeto-midia::before,
+.projeto:hover .projeto-capa { transform: translateY(-5px); }
+.projeto:hover .projeto-capa { filter: brightness(0.82); }
 
+/* O botão do cartão é o play, no meio da janela */
 .projeto-abrir {
     position: absolute;
-    right: 12px;
-    bottom: 12px;
-    width: 44px;
-    height: 44px;
+    z-index: 2;
+    left: 50%;
+    top: calc(50% + (var(--respiro) + var(--barra-janela)) / 2);
+    width: 58px;
+    height: 58px;
+    margin: -29px 0 0 -29px;
     border-radius: 50%;
     display: grid;
     place-items: center;
     color: #f4f4f1;
-    background: rgba(10, 10, 11, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(10, 10, 11, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.55);
     -webkit-backdrop-filter: blur(6px);
             backdrop-filter: blur(6px);
-    transition: background-color 0.25s, color 0.25s, transform 0.35s var(--ease);
+    transition: background-color 0.25s, color 0.25s, border-color 0.25s, transform 0.35s var(--ease);
 }
-.projeto-abrir svg { width: 17px; height: 17px; }
+.projeto-abrir svg { width: 20px; height: 20px; margin-left: 3px; }
 .projeto-abrir:hover,
 .projeto-midia:hover .projeto-abrir {
     background: var(--ouro);
     border-color: var(--ouro);
     color: #0a0a0b;
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 .projeto-corpo {
@@ -960,7 +1000,7 @@ html[lang="es"] .idioma [data-set-lang="es"] {
     flex-direction: column;
     padding: 16px 6px 4px;
 }
-.projeto-num {
+.projeto-empresa {
     font: 400 11px var(--f-mono);
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -1259,11 +1299,29 @@ html[lang="es"] .idioma [data-set-lang="es"] {
     max-height: inherit;
 }
 .dialogo-midia {
+    position: relative;
     background: #000;
     display: grid;
     place-items: center;
     min-height: 260px;
 }
+/* Vídeo ainda chegando: um aro dourado gira sobre o primeiro quadro */
+.dialogo-midia.carregando::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 46px;
+    height: 46px;
+    margin: -23px 0 0 -23px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.22);
+    border-top-color: var(--ouro);
+    background: rgba(10, 10, 11, 0.35);
+    pointer-events: none;
+    animation: girar 0.9s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
 .dialogo-midia video {
     width: 100%;
     height: 100%;
@@ -1317,64 +1375,103 @@ html[lang="es"] .idioma [data-set-lang="es"] {
 html.dialogo-aberto { overflow: hidden; }
 
 /* ------------------------------------------------------------------
-   Em números (dois bonecos puxando os cubos)
+   Como eu trabalho (quatro etapas) + faixa de logos dos clientes
    ------------------------------------------------------------------ */
-.numeros {
+.processo {
     position: relative;
     padding: clamp(80px, 12vh, 140px) var(--margem) clamp(64px, 10vh, 120px);
-    text-align: center;
 }
-.numeros-titulo {
+.processo-topo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 48px;
+}
+.processo-titulo {
     margin-top: 10px;
-    font: 800 clamp(44px, 6.2vw, 100px)/1 var(--f-titulo);
+    font: 800 clamp(42px, 5vw, 78px)/1 var(--f-titulo);
     letter-spacing: -0.045em;
 }
-.numeros-titulo em {
-    font-style: normal;
-    font-weight: 500;
-    margin: 0 0.06em;
-}
-.numeros-sub {
-    margin-top: 12px;
-    font-size: 16px;
+.processo-sub {
+    max-width: 440px;
+    font-size: 15px;
+    line-height: 1.6;
     color: var(--texto-2);
 }
-.numeros-palco {
-    height: clamp(280px, 42vw, 540px);
-    margin: 4px calc(var(--margem) * -1) 0;
+
+/* Quatro colunas ligadas por uma linha tracejada (a "trilha" do
+   processo); vira duas no tablet e uma no celular. */
+.etapas {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: clamp(40px, 6vh, 64px);
+    list-style: none;
+    padding: 0;
 }
-.numeros-dados {
+.etapa {
+    position: relative;
     display: flex;
-    justify-content: space-between;
-    width: min(1120px, 78vw);
-    margin: -18px auto 0;
+    flex-direction: column;
+    min-width: 0;
+    padding: 26px 24px 24px;
+    border: 1px solid var(--linha);
+    border-radius: 18px;
+    background: var(--card);
+    transition: border-color 0.35s var(--ease), transform 0.35s var(--ease);
 }
-.numero { min-width: 0; }
-.numero-nome {
-    font: 700 12px var(--f-mono);
-    letter-spacing: 0.2em;
+/* As etapas entram uma depois da outra (--i vem do HTML) */
+.js .etapa.reveal.visivel {
+    transition: opacity 0.9s var(--ease) calc(var(--i, 0) * 110ms),
+        transform 0.9s var(--ease) calc(var(--i, 0) * 110ms),
+        border-color 0.35s var(--ease);
+}
+.etapa:hover { border-color: var(--ouro-linha); }
+.etapa-icone {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    color: var(--ouro);
+    background: var(--ouro-fundo);
+    border: 1px solid var(--ouro-linha);
+    transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+.etapa-icone svg { width: 24px; height: 24px; }
+.etapa:hover .etapa-icone { background: var(--ouro); color: var(--sobre-ouro, #0a0a0b); }
+.etapa h3 {
+    margin-top: 18px;
+    font: 700 20px/1.2 var(--f-titulo);
+    letter-spacing: -0.02em;
+}
+.etapa h3 + p {
+    flex: 1;
+    margin-top: 10px;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--texto-2);
+}
+.etapa-entrega {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--linha-2);
+    font: 700 10.5px/1.4 var(--f-mono);
+    letter-spacing: 0.14em;
     text-transform: uppercase;
+    color: var(--ouro);
 }
-.numero-quando {
-    font: 500 19px/1.1 var(--f-mao);
-    color: var(--texto-3);
-}
-.numero-valor {
-    margin: 6px 0 4px;
-    font: 800 clamp(48px, 6vw, 92px)/1 var(--f-titulo);
-    letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums;
-}
-.numero-unidade {
-    font: 400 10.5px var(--f-mono);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--texto-3);
-}
-.numeros-nota {
-    margin-top: 30px;
-    font: 400 11.5px/1.6 var(--f-mono);
-    color: var(--texto-3);
+.etapa-entrega::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ouro);
 }
 
 .clientes { margin-top: clamp(64px, 10vh, 110px); }
@@ -1596,9 +1693,7 @@ html.dialogo-aberto { overflow: hidden; }
 .sem-3d .palco canvas,
 html:not(.js) .palco canvas { display: none; }
 .sem-3d .faco-palco,
-.sem-3d .numeros-palco,
-html:not(.js) .faco-palco,
-html:not(.js) .numeros-palco { display: none; }
+html:not(.js) .faco-palco { display: none; }
 .sem-3d .foto-reserva,
 html:not(.js) .foto-reserva {
     display: block;
@@ -1621,6 +1716,7 @@ html:not(.js) .foto-reserva {
 @media (max-width: 1180px) {
     .topo-email { display: none; }
     .faco { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(300px, 380px); }
+    .etapas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 980px) {
@@ -1777,10 +1873,7 @@ html:not(.js) .foto-reserva {
     .dialogo-midia video { max-height: 46svh; }
     .dialogo-corpo { max-height: none; overflow: visible; padding: 24px 20px 28px; }
 
-    .numeros-palco { height: 76vw; }
-    .numeros-dados { width: 100%; }
-    .numero-valor { font-size: clamp(44px, 13vw, 60px); }
-    .numero-quando { font-size: 17px; }
+    .processo-topo { flex-direction: column; align-items: flex-start; }
 
     .pilhas { grid-template-columns: 1fr; }
     .pilha li { width: 74px; font-size: 11.5px; }
@@ -1798,6 +1891,22 @@ html:not(.js) .foto-reserva {
     .marca-nome { display: none; }
 }
 
+/* Etapas numa coluna só: o ícone vai para o lado do título */
+@media (max-width: 620px) {
+    .etapas { grid-template-columns: 1fr; gap: 12px; }
+    .etapa {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 16px;
+        padding: 20px 18px;
+    }
+    .etapa-icone { grid-row: 1; align-self: center; width: 46px; height: 46px; border-radius: 12px; }
+    .etapa h3 { grid-row: 1; align-self: center; margin-top: 0; }
+    .etapa h3 + p,
+    .etapa-entrega { grid-column: 1 / -1; }
+    .etapa-entrega { margin-top: 16px; }
+}
+
 /* Telas de toque: o navegador "gruda" o hover depois de um toque,
    deixando cartões e botões levantados. Só cor muda, nada se mexe. */
 @media (hover: none) {
@@ -1806,10 +1915,12 @@ html:not(.js) .foto-reserva {
     .trilho a:hover,
     .projeto-abrir:hover,
     .projeto-midia:hover .projeto-abrir,
-    .projeto:hover .projeto-midia video,
+    .projeto:hover .projeto-capa,
+    .projeto:hover .projeto-midia::before,
     .pilha li:hover .tec-bola,
     .contato-redes a:hover svg,
     .dialogo-fechar:hover { transform: none; }
+    .projeto:hover .projeto-capa { filter: none; }
     .contato-redes a:hover { padding-left: 0; }
     .projeto:hover { box-shadow: none; border-color: var(--linha); }
 

@@ -1,12 +1,11 @@
 /* ============================================================
-   boneco.js: o boneco 3D do Guilherme e as três cenas do site.
+   boneco.js: o boneco 3D do Guilherme e as duas cenas do site.
    O boneco é um bonequinho de blocos (cabeça cúbica, boné de copa
    alta e aba curva, cabelo em mechas de desenho), montado com caixas de cantos
    arredondados:
      1. Busto na home: segue o mouse e anda para a esquerda no
         "Sobre" conforme a página rola.
      2. Mesa no "O que eu faço": entra andando, senta e digita.
-     3. Dupla no "Em números": dois bonecos puxam os cubos.
    Sem WebGL, o <html> ganha a classe sem-3d e o CSS mostra a
    foto no lugar. Cada cena só desenha quando está na tela.
    ============================================================ */
@@ -306,46 +305,6 @@ function texturaDeCanvas(c) {
     return t;
 }
 
-/* "</>" para o cubo dourado (Projetos) */
-function texturaCodigo() {
-    const [c, g] = canvas2d(512, 512);
-    const desenhar = () => {
-        g.clearRect(0, 0, 512, 512);
-        g.fillStyle = "#17130c";
-        g.font = "700 200px 'Space Mono', Consolas, monospace";
-        g.textAlign = "center";
-        g.textBaseline = "middle";
-        g.fillText("</>", 256, 268);
-    };
-    desenhar();
-    const t = texturaDeCanvas(c);
-    if (document.fonts && document.fonts.load) {
-        document.fonts.load("700 200px 'Space Mono'").then(() => { desenhar(); t.needsUpdate = true; }).catch(() => {});
-    }
-    return t;
-}
-
-/* Maleta para o cubo preto (Empresas) */
-function texturaMaleta() {
-    const [c, g] = canvas2d(512, 512);
-    g.strokeStyle = "#f4f4f1";
-    g.fillStyle = "#f4f4f1";
-    g.lineWidth = 26;
-    g.lineJoin = "round";
-    g.lineCap = "round";
-    retanguloRedondo(g, 196, 120, 120, 90, 22);
-    g.stroke();
-    retanguloRedondo(g, 100, 186, 312, 220, 36);
-    g.stroke();
-    g.beginPath();
-    g.moveTo(100, 286);
-    g.lineTo(412, 286);
-    g.stroke();
-    retanguloRedondo(g, 230, 262, 52, 48, 10);
-    g.fill();
-    return texturaDeCanvas(c);
-}
-
 /* Tela do monitor: linhas de código coloridas */
 function texturaTela() {
     const [c, g] = canvas2d(512, 320);
@@ -434,10 +393,7 @@ function materiais() {
         ouro: std("#c9a961", 0.3, { metalness: 0.65 }),
         tecla: std("#ffffff", 0.45),
         assento: std("#26262c", 0.7),
-        cromo: std("#b9b9bf", 0.25, { metalness: 0.9 }),
-        corda: std("#e6ddc9", 0.92),
-        cuboOuro: new THREE.MeshPhysicalMaterial({ color: "#c9a961", metalness: 0.55, roughness: 0.28, clearcoat: 0.6, clearcoatRoughness: 0.18 }),
-        cuboPreto: new THREE.MeshPhysicalMaterial({ color: "#111114", metalness: 0.1, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.08 })
+        cromo: std("#b9b9bf", 0.25, { metalness: 0.9 })
     };
     return MAT;
 }
@@ -743,20 +699,6 @@ class Boneco {
         }
     }
 
-    puxar(k = 1) {
-        for (const b of this.bracos) {
-            b.ombro.rotation.set(-1.25 * k, 0, lerp(b.lado * 0.06, -b.lado * 0.22, k));
-            b.cotovelo.rotation.set(-0.1 - 0.3 * k, 0, 0);
-        }
-        this.tronco.rotation.x = -0.16 * k;
-    }
-
-    segurarCorda(lado, k = 1) {
-        const b = this.bracos.find((x) => x.lado === lado);
-        b.ombro.rotation.set(-0.25 * k, 0, lado * (0.06 + 0.34 * k));
-        b.cotovelo.rotation.set(-0.1 - 0.25 * k, 0, 0);
-    }
-
     /* ---------- Rosto: olhar e piscar ---------- */
     olharPara(alvoMundo, dt, velocidade = 6) {
         if (alvoMundo) {
@@ -789,9 +731,6 @@ class Boneco {
         for (const o of this.olhos) o.scale.y = 1 - fechado * 0.9;
     }
 
-    posicaoDaMao(lado, destino) {
-        return this.bracos.find((b) => b.lado === lado).mao.getWorldPosition(destino);
-    }
 }
 
 /* ============================================================
@@ -1324,181 +1263,13 @@ function cenaMesa(canvas, secao) {
 }
 
 /* ============================================================
-   Cena 3: dupla puxando os cubos ("Em números")
-   ============================================================ */
-function cenaDuo(canvas, secao) {
-    const palco = new Palco(canvas, { sombras: true });
-    const cena = palco.cena;
-    const M = materiais();
-    const iluminacao = luzes(cena, { sombra: true });
-    const piso = chao(cena, 6);
-
-    const bonecos = [new Boneco(), new Boneco()];
-    bonecos.forEach((b) => cena.add(b.raiz));
-
-    const fazerCubo = (material, textura) => {
-        const grupo = new THREE.Group();
-        const corpo = new THREE.Mesh(geo("cubo", () => caixaArredondada(2, 2, 2, 0.32, 4)), material);
-        corpo.castShadow = true;
-        corpo.receiveShadow = true;
-        grupo.add(corpo);
-        const decal = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.35), new THREE.MeshStandardMaterial({
-            map: textura, transparent: true, roughness: 0.4, metalness: 0.1,
-            polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
-        }));
-        decal.position.z = 1.003;
-        grupo.add(decal);
-        cena.add(grupo);
-        return grupo;
-    };
-    const cubos = [fazerCubo(M.cuboOuro, texturaCodigo()), fazerCubo(M.cuboPreto, texturaMaleta())];
-
-    const cordas = [0, 1].map(() => {
-        const m = new THREE.Mesh(new THREE.BufferGeometry(), M.corda);
-        m.castShadow = true;
-        cena.add(m);
-        return m;
-    });
-
-    let layout = { s: 1, h: 0.78 };
-    let estado = "espera";
-    let tempo = 0;
-    const DURACAO_PUXAR = 2.6;
-    const DURACAO_VIRAR = 0.7;
-    const alvo = new THREE.Vector3();
-    const temp = new THREE.Vector3();
-    const mao = new THREE.Vector3();
-    const mao2 = new THREE.Vector3();
-    const ponta = new THREE.Vector3();
-
-    function posicoes(k) {
-        /* k = 0 no começo (longe), 1 no lugar final */
-        const { s, h } = layout;
-        const xFinal = 1.6 * s;
-        const xInicio = 4.4 * s;
-        const cuboFinal = 4.1 * s;
-        const x = lerp(xInicio, xFinal, k);
-        return { boneco: x, cubo: cuboFinal + (x - xFinal), h };
-    }
-
-    function refazerCorda(corda, de, ate, folga) {
-        const meio = de.clone().lerp(ate, 0.5);
-        meio.y -= folga;
-        const curva = new THREE.CatmullRomCurve3([de.clone(), meio, ate.clone()]);
-        corda.geometry.dispose();
-        corda.geometry = new THREE.TubeGeometry(curva, 24, 0.026, 6, false);
-    }
-
-    palco.ajustarTema = (claro) => {
-        iluminacao.ajustar(claro);
-        piso.ajustar(claro);
-        palco.renderer.toneMappingExposure = claro ? 1.05 : 1.0;
-    };
-
-    palco.aoMedir = (l, a) => {
-        const aspecto = l / a;
-        layout = aspecto < 1.6 ? { s: 0.8, h: 0.62 } : { s: 1, h: 0.78 };
-        cubos.forEach((c) => c.scale.setScalar(layout.h));
-        const cam = palco.camera;
-        cam.fov = 24;
-        const tanV = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-        /* os cubos ficam perto das bordas, em cima dos números */
-        const largura = Math.max((4.1 * layout.s) / (aspecto < 1.6 ? 0.36 : 0.31), 4.9 * aspecto);
-        const dist = largura / 2 / (tanV * aspecto);
-        cam.position.set(0, 1.6 + dist * 0.2, dist);
-        cam.lookAt(0, 1.5, 0);
-        cam.updateProjectionMatrix();
-        piso.luz.scale.setScalar(layout.s);
-    };
-
-    observar(secao, palco, (e) => {
-        if (e.isIntersecting && e.intersectionRatio >= 0.3 && estado === "espera") {
-            estado = reduzir() ? "pronto" : "puxando";
-            tempo = 0;
-        }
-    });
-
-    palco.quadro = (dt, t) => {
-        tempo += dt;
-        let kPuxar = 0;
-        let kVirar = 0;
-        if (estado === "puxando") {
-            kPuxar = suave(tempo / DURACAO_PUXAR);
-            if (tempo >= DURACAO_PUXAR) { estado = "virando"; tempo = 0; }
-        } else if (estado === "virando") {
-            kPuxar = 1;
-            kVirar = suave(tempo / DURACAO_VIRAR);
-            if (tempo >= DURACAO_VIRAR) { estado = "pronto"; tempo = 0; }
-        } else if (estado === "pronto") {
-            kPuxar = 1;
-            kVirar = 1;
-        }
-
-        const p = posicoes(kPuxar);
-        const recente = performance.now() - ponteiro.quando < 2500;
-        const doMouse = recente ? alvoDoPonteiro(palco, 2.5, alvo) : null;
-
-        bonecos.forEach((b, i) => {
-            const lado = i === 0 ? -1 : 1;           // -1 = esquerda da tela
-            b.posePadrao();
-            b.raiz.position.set(lado * p.boneco, 0, 0);
-            const cubo = cubos[i];
-            cubo.position.set(lado * p.cubo, p.h, 0);
-
-            const andando = estado === "puxando" && kPuxar < 0.995;
-            /* de costas para o centro, olhando para o cubo, depois vira */
-            b.raiz.rotation.y = lerp(lado * Math.PI / 2, 0, kVirar);
-            if (kVirar < 1) {
-                b.puxar(1 - kVirar);
-                if (andando) {
-                    const fase = -(4.4 - 1.6) * layout.s * kPuxar * 3.6;
-                    b.andar(fase, 1);
-                    b.puxar(1);
-                    cubo.rotation.z = Math.sin(t * 9 + i) * 0.03;
-                    cubo.position.y = p.h + Math.abs(Math.sin(t * 9 + i)) * 0.03;
-                }
-            }
-            if (kVirar > 0) b.segurarCorda(lado, kVirar);
-            if (kVirar >= 1) cubo.rotation.z = 0;
-            if (!reduzir()) b.respirar(t + i * 1.3, kVirar);
-
-            /* corda: das mãos até a face do cubo virada para ele */
-            b.raiz.updateMatrixWorld(true);
-            if (kVirar < 0.5) {
-                b.posicaoDaMao(-1, mao);
-                b.posicaoDaMao(1, mao2);
-                mao.lerp(mao2, 0.5);
-            } else {
-                b.posicaoDaMao(lado, mao);
-            }
-            ponta.set(cubo.position.x - lado * p.h * 0.98, p.h * 0.85, 0.0);
-            refazerCorda(cordas[i], mao, ponta, kVirar > 0 ? lerp(0.08, 0.3, kVirar) : 0.06);
-
-            let olhar;
-            if (kVirar < 1) olhar = temp.set(cubo.position.x, 2.2, 0.5);
-            else if (doMouse) olhar = doMouse;
-            else olhar = temp.set(palco.camera.position.x + Math.sin(t * 0.5 + i * 2) * 1.2, palco.camera.position.y - 1, palco.camera.position.z);
-            b.olharPara(olhar, dt, kVirar < 1 ? 8 : 5);
-            b.piscar(dt);
-        });
-
-        palco.desenhar();
-    };
-
-    palco.preparar();
-    return palco;
-}
-
-/* ============================================================
    Início
    ============================================================ */
 function iniciar() {
     const canvasBusto = document.getElementById("cena-busto");
     const canvasMesa = document.getElementById("cena-mesa");
-    const canvasDuo = document.getElementById("cena-duo");
     const intro = document.querySelector(".intro");
     const secaoFaco = document.getElementById("o-que-eu-faco");
-    const secaoNumeros = document.getElementById("numeros");
 
     const temaAgora = () => palcos.forEach((p) => p.ajustarTema && p.ajustarTema(temaClaro()));
     new MutationObserver(() => { temaAgora(); acordar(); })
@@ -1515,7 +1286,7 @@ function iniciar() {
         observar(intro, busto);
     }
 
-    /* As outras cenas só são montadas quando a seção chega perto */
+    /* A cena da mesa só é montada quando a seção chega perto */
     const montarPerto = (elemento, montar) => {
         if (!elemento) return;
         const io = new IntersectionObserver((entradas) => {
@@ -1531,7 +1302,6 @@ function iniciar() {
     };
 
     if (canvasMesa && secaoFaco) montarPerto(secaoFaco, () => cenaMesa(canvasMesa, secaoFaco));
-    if (canvasDuo && secaoNumeros) montarPerto(secaoNumeros, () => cenaDuo(canvasDuo, secaoNumeros));
 }
 
 if (temWebGL()) {
