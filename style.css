@@ -73,6 +73,10 @@ html {
     text-size-adjust: 100%;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+}
+
 body {
     margin: 0;
     font-family: var(--f-texto);
@@ -138,11 +142,13 @@ strong { font-weight: 600; color: var(--texto); }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 svg use { fill: currentColor; }
 
-/* Textos bilíngues: cada trecho existe em <span data-lang="pt"> e
-   <span data-lang="en">; o script do <head> marca o idioma no <html>
-   e aqui some o que não vale. */
+/* Textos em três línguas: cada trecho existe em <span data-lang="pt">,
+   "en" e "es"; o script do <head> marca o idioma no <html> e aqui some
+   o que não vale (qualquer lang que não seja en/es fica no português). */
 html:not([lang="en"]) [data-lang="en"],
-html[lang="en"] [data-lang="pt"] { display: none !important; }
+html:not([lang="es"]) [data-lang="es"],
+html[lang="en"] [data-lang="pt"],
+html[lang="es"] [data-lang="pt"] { display: none !important; }
 
 .skip-link {
     position: fixed;
@@ -185,7 +191,14 @@ html[lang="en"] [data-lang="pt"] { display: none !important; }
 
 /* Os palcos 3D não recebem clique: o boneco segue o mouse pela janela */
 .palco { pointer-events: none; }
-.palco canvas { display: block; width: 100%; height: 100%; }
+.palco canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.8s var(--ease);
+}
+.palco canvas.desenhado { opacity: 1; }
 .foto-reserva { display: none; }
 
 /* ------------------------------------------------------------------
@@ -285,10 +298,21 @@ html[lang="en"] [data-lang="pt"] { display: none !important; }
 
 .idioma {
     display: flex;
+    align-items: center;
     padding: 3px;
     border: 1px solid var(--linha-2);
     border-radius: 999px;
 }
+/* globo: avisa que ali se troca a língua */
+.idioma-globo {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    margin: 0 3px 0 7px;
+    color: var(--texto-3);
+    transition: color 0.25s;
+}
+.idioma:hover .idioma-globo { color: var(--ouro); }
 .idioma button {
     padding: 6px 12px;
     border-radius: 999px;
@@ -298,8 +322,9 @@ html[lang="en"] [data-lang="pt"] { display: none !important; }
     transition: background-color 0.25s, color 0.25s;
 }
 .idioma button:hover { color: var(--texto); }
-html:not([lang="en"]) .idioma [data-set-lang="pt"],
-html[lang="en"] .idioma [data-set-lang="en"] {
+html:not([lang="en"]):not([lang="es"]) .idioma [data-set-lang="pt"],
+html[lang="en"] .idioma [data-set-lang="en"],
+html[lang="es"] .idioma [data-set-lang="es"] {
     background: var(--ouro);
     color: var(--sobre-ouro);
 }
@@ -365,7 +390,6 @@ html[lang="en"] .idioma [data-set-lang="en"] {
     top: 0;
     z-index: 0;
     height: 100vh;
-    margin-bottom: -100vh;
     /* o boneco.js move --busto-x conforme o boneco anda para o lado */
     background: radial-gradient(42vmax 42vmax at var(--busto-x, 50%) 58%, rgba(201, 169, 97, 0.11), transparent 70%);
 }
@@ -376,6 +400,9 @@ html[lang="en"] .idioma [data-set-lang="en"] {
 .hero {
     position: relative;
     z-index: 1;
+    /* sobe por cima do palco (a margem fica aqui, e não no palco, para
+       ele descolar junto com o fim do Sobre) */
+    margin-top: -100vh;
     min-height: 100vh;
     min-height: 100svh;
 }
@@ -949,10 +976,12 @@ html[lang="en"] .idioma [data-set-lang="en"] {
     font-size: clamp(19px, 1.45vw, 23px);
     line-height: 1.12;
 }
+/* Dois destaques lado a lado em todos os cartões (antes, quando o texto
+   era comprido, um caía para baixo do outro só em alguns) */
 .projeto-destaques {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 22px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 18px;
     margin-top: 14px;
 }
 .projeto-destaques li {
@@ -1029,7 +1058,16 @@ html[lang="en"] .idioma [data-set-lang="en"] {
         radial-gradient(110% 70% at 0% 0%, rgba(201, 169, 97, 0.16), transparent 65%),
         var(--card);
 }
-.grupo-logo { height: 40px; width: auto; margin-bottom: 8px; }
+/* align-self: sem ele o cartão (flex em coluna) esticava a logo na largura toda */
+.grupo-logo {
+    align-self: flex-start;
+    height: 40px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left center;
+    margin-bottom: 8px;
+}
 [data-theme="claro"] .grupo-logo,
 [data-theme="claro"] .grupo-clientes img { filter: invert(1); }
 .grupo h3 {
@@ -1072,9 +1110,11 @@ html[lang="en"] .idioma [data-set-lang="en"] {
     height: 100svh;
     display: flex;
     flex-direction: column;
-    padding: calc(var(--topo) + 6px) 0 clamp(16px, 3vh, 34px);
+    padding: calc(var(--topo) + clamp(12px, 2.4vh, 26px)) 0 clamp(16px, 3vh, 34px);
     overflow: hidden;
 }
+/* Os cartões somem na margem esquerda ao passar, em vez de correr por
+   baixo das redes fixas no canto; à direita, um esfumado curto */
 .fixar-projetos .trilha-janela {
     flex: 1 1 auto;
     min-height: 0;
@@ -1082,6 +1122,8 @@ html[lang="en"] .idioma [data-set-lang="en"] {
     scroll-snap-type: none;
     padding-top: clamp(14px, 2.6vh, 28px);
     padding-bottom: 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--margem) - 12px), #000 var(--margem), #000 calc(100% - 40px), transparent);
+            mask-image: linear-gradient(90deg, transparent calc(var(--margem) - 12px), #000 var(--margem), #000 calc(100% - 40px), transparent);
 }
 .fixar-projetos .trilha {
     height: 100%;
@@ -1100,6 +1142,31 @@ html[lang="en"] .idioma [data-set-lang="en"] {
     max-height: 300px;
 }
 .fixar-projetos .projeto-corpo { flex: 1 0 auto; }
+
+/* Todos os cartões dividem a mesma linha da imagem e a mesma linha do
+   texto: a imagem fica com a mesma altura em todos e os títulos alinham
+   (antes, quem tinha menos texto ganhava uma imagem maior) */
+@supports (grid-template-rows: subgrid) {
+    .fixar-projetos .trilha {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: clamp(330px, 29vw, 460px);
+        grid-template-rows: minmax(110px, 300px) auto;
+        align-content: center;
+        align-items: stretch;
+        row-gap: 0;
+    }
+    .fixar-projetos .trilha > * {
+        grid-row: span 2;
+        height: auto;
+        max-height: none;
+    }
+    .fixar-projetos .projeto {
+        display: grid;
+        grid-template-rows: subgrid;
+    }
+    .fixar-projetos .projeto-midia { min-height: 0; max-height: none; }
+}
 
 /* Telas mais baixas: o cartão enxuga para caber inteiro */
 @media (max-height: 880px) {
@@ -1526,10 +1593,14 @@ html.dialogo-aberto { overflow: hidden; }
 }
 
 /* Sem WebGL (ou navegador sem módulos): a foto entra no lugar do boneco */
-.sem-3d .palco canvas { display: none; }
+.sem-3d .palco canvas,
+html:not(.js) .palco canvas { display: none; }
 .sem-3d .faco-palco,
-.sem-3d .numeros-palco { display: none; }
-.sem-3d .foto-reserva {
+.sem-3d .numeros-palco,
+html:not(.js) .faco-palco,
+html:not(.js) .numeros-palco { display: none; }
+.sem-3d .foto-reserva,
+html:not(.js) .foto-reserva {
     display: block;
     position: absolute;
     left: 50%;
@@ -1557,8 +1628,10 @@ html.dialogo-aberto { overflow: hidden; }
 
     .trilho { display: none; }
 
-    /* Menu vira uma tela cheia */
+    /* Menu vira uma tela cheia (sai do fluxo; quem empurra os botões
+       para a direita passa a ser a margem automática deles) */
     .menu-botao { display: grid; }
+    .topo-acoes { margin-left: auto; }
     .menu {
         position: fixed;
         inset: 0;
@@ -1622,9 +1695,11 @@ html.dialogo-aberto { overflow: hidden; }
 @media (max-width: 760px) {
     :root { --margem: 20px; }
 
-    .topo { gap: 12px; }
-    .marca-nome { font-size: 15px; }
-    .idioma button { padding: 5px 10px; }
+    .topo { gap: 10px; }
+    .topo-acoes { gap: 8px; }
+    .marca-nome { font-size: 14px; }
+    .idioma button { padding: 5px 7px; }
+    .idioma-globo { width: 14px; height: 14px; margin: 0 2px 0 6px; }
     .tema, .menu-botao { width: 38px; height: 38px; }
 
     /* Home: textos em cima, boneco embaixo */
@@ -1635,10 +1710,12 @@ html.dialogo-aberto { overflow: hidden; }
     }
     .hero-ola .mao { font-size: 26px; }
     .hero h1 { font-size: clamp(40px, 12vw, 54px); }
+    /* fica logo abaixo do nome: "Olá! Eu sou" (~26px) + as duas linhas
+       do nome (Guilherme / Rezende, cada uma com 4px de margem) + folga */
     .hero-cargo {
         left: auto;
         right: var(--margem);
-        top: calc(var(--topo) + 5svh + 106px);
+        top: calc(var(--topo) + 5svh + 48px + 2 * clamp(40px, 12vw, 54px));
         transform: none;
         text-align: right;
     }
@@ -1682,7 +1759,14 @@ html.dialogo-aberto { overflow: hidden; }
     .projetos-topo { flex-direction: column; align-items: flex-start; }
     .projetos-controles { width: 100%; padding-bottom: 0; }
     .projetos-barra { flex: 1; }
-    .projetos-grupos { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .projetos-grupos {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        /* a aba cortada na borda some aos poucos: dá para ver que rola */
+        -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--margem)), transparent);
+                mask-image: linear-gradient(90deg, #000 calc(100% - var(--margem)), transparent);
+    }
     .projetos-grupos::-webkit-scrollbar { display: none; }
     .projetos-grupos a { flex: none; }
     .trilha { gap: 14px; }
@@ -1706,6 +1790,12 @@ html.dialogo-aberto { overflow: hidden; }
     .logos-faixa img { height: 40px; }
 
     .contato-grade { grid-template-columns: 1fr; gap: 36px; }
+}
+
+/* Celular estreito (menos de ~385px): o nome escrito não cabe junto com
+   PT/EN/ES, tema e menu; o GR sozinho fica como marca */
+@media (max-width: 384px) {
+    .marca-nome { display: none; }
 }
 
 /* Telas de toque: o navegador "gruda" o hover depois de um toque,

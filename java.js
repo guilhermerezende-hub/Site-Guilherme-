@@ -11,15 +11,15 @@
     var movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     function reduzirMovimento() { return movimentoReduzido.matches; }
-    function idiomaAtual() { return raiz.lang === "en" ? "en" : "pt"; }
+    function idiomaAtual() { return raiz.lang === "en" || raiz.lang === "es" ? raiz.lang : "pt"; }
     function limitar(v, min, max) { return Math.min(max, Math.max(min, v)); }
     function doisDigitos(n) { return String(n).padStart(2, "0"); }
 
     /* ========================================================
        Textos que o CSS não alcança: aria-label, meta description
-       e o título da aba. O português vem no HTML; o inglês fica
-       em data-en-*. Na primeira troca o português é guardado em
-       data-pt-*.
+       e o título da aba. O português vem no HTML; o inglês e o
+       espanhol ficam em data-en-* e data-es-*. Na primeira troca
+       o português é guardado em data-pt-*.
        ======================================================== */
     function traduzirAtributos(idioma) {
         ["aria-label", "content"].forEach(function (attr) {
@@ -34,17 +34,19 @@
         var titulo = document.querySelector("title[data-en]");
         if (titulo) {
             if (!titulo.dataset.pt) titulo.dataset.pt = titulo.textContent;
-            document.title = idioma === "en" ? titulo.dataset.en : titulo.dataset.pt;
+            document.title = titulo.dataset[idioma] || titulo.dataset.pt;
         }
     }
 
-    /* Rótulo que muda com o estado (tema, menu): grava as duas
+    /* Rótulo que muda com o estado (tema, menu): grava as três
        línguas e aplica a atual */
-    function rotular(el, pt, en) {
+    function rotular(el, pt, en, es) {
         if (!el) return;
+        var textos = { pt: pt, en: en, es: es };
         el.setAttribute("data-pt-aria-label", pt);
         el.setAttribute("data-en-aria-label", en);
-        el.setAttribute("aria-label", idiomaAtual() === "en" ? en : pt);
+        el.setAttribute("data-es-aria-label", es);
+        el.setAttribute("aria-label", textos[idiomaAtual()]);
     }
 
     /* ========================================================
@@ -73,14 +75,15 @@
     };
 
     /* ========================================================
-       Idioma PT/EN. O idioma inicial é decidido no <head>; os
+       Idioma PT/EN/ES. O idioma inicial é decidido no <head>; os
        textos visíveis trocam pelo CSS (data-lang).
        ======================================================== */
     var botoesIdioma = document.querySelectorAll("[data-set-lang]");
     var aoMudarIdioma = [];
 
     function aplicarIdioma(idioma) {
-        raiz.lang = idioma === "en" ? "en" : "pt-br";
+        if (idioma !== "en" && idioma !== "es") idioma = "pt";
+        raiz.lang = idioma === "pt" ? "pt-br" : idioma;
         traduzirAtributos(idioma);
         botoesIdioma.forEach(function (botao) {
             botao.setAttribute("aria-pressed", String(botao.dataset.setLang === idioma));
@@ -114,9 +117,9 @@
 
     function rotularTema() {
         if (temaAtual() === "claro") {
-            rotular(botaoTema, "Mudar para o tema escuro", "Switch to dark theme");
+            rotular(botaoTema, "Mudar para o tema escuro", "Switch to dark theme", "Cambiar al tema oscuro");
         } else {
-            rotular(botaoTema, "Mudar para o tema claro", "Switch to light theme");
+            rotular(botaoTema, "Mudar para o tema claro", "Switch to light theme", "Cambiar al tema claro");
         }
         if (corDaBarra) corDaBarra.setAttribute("content", temaAtual() === "claro" ? "#f5f3ee" : "#0a0a0b");
     }
@@ -138,8 +141,8 @@
     var menu = document.getElementById("menu");
 
     function rotularMenu(aberto) {
-        if (aberto) rotular(botaoMenu, "Fechar menu", "Close menu");
-        else rotular(botaoMenu, "Abrir menu", "Open menu");
+        if (aberto) rotular(botaoMenu, "Fechar menu", "Close menu", "Cerrar menú");
+        else rotular(botaoMenu, "Abrir menu", "Open menu", "Abrir menú");
     }
 
     function abrirMenu(abrir) {
@@ -484,7 +487,7 @@
     var contadores = document.querySelectorAll("[data-contar]");
 
     function formatar(n) {
-        return Math.round(n).toLocaleString(idiomaAtual() === "en" ? "en-US" : "pt-BR");
+        return Math.round(n).toLocaleString({ pt: "pt-BR", en: "en-US", es: "es" }[idiomaAtual()]);
     }
 
     contadores.forEach(function (el) {
