@@ -1061,22 +1061,27 @@ html[lang="es"] .idioma [data-set-lang="es"] {
 }
 .projeto-tec .rotulo,
 .projeto-cliente .rotulo { margin-bottom: 12px; }
+/* Tecnologias em pílulas (ícone + nome), em linha: ocupam pouca altura
+   e deixam a capa do cartão maior */
 .projeto-tec ul {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 6px;
 }
 .projeto-tec li {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
+    padding: 5px 10px 5px 8px;
+    border: 1px solid var(--linha);
+    border-radius: 999px;
     font: 600 11.5px/1.2 var(--f-texto);
-    text-align: center;
+    white-space: nowrap;
 }
 .projeto-tec svg {
-    width: 24px;
-    height: 24px;
+    flex: none;
+    width: 16px;
+    height: 16px;
     color: var(--marca-card, var(--marca, var(--texto)));
 }
 .projeto-cliente img {
@@ -1185,14 +1190,23 @@ html[lang="es"] .idioma [data-set-lang="es"] {
 
 /* Todos os cartões dividem a mesma linha da imagem e a mesma linha do
    texto: a imagem fica com a mesma altura em todos e os títulos alinham
-   (antes, quem tinha menos texto ganhava uma imagem maior) */
+   (antes, quem tinha menos texto ganhava uma imagem maior). A linha da
+   imagem é flexível: fica com a altura que sobra depois do texto (antes,
+   o cartão de abertura de cada empresa esticava só a linha do texto e
+   deixava um vão vazio nos cartões). O teto de altura da faixa segura a
+   imagem em telas muito altas; a janela centraliza a faixa. */
 @supports (grid-template-rows: subgrid) {
+    .fixar-projetos .trilha-janela {
+        display: flex;
+        align-items: center;
+    }
     .fixar-projetos .trilha {
+        flex: none;
         display: grid;
         grid-auto-flow: column;
         grid-auto-columns: clamp(330px, 29vw, 460px);
-        grid-template-rows: minmax(110px, 300px) auto;
-        align-content: center;
+        grid-template-rows: minmax(110px, 1fr) auto;
+        max-height: 860px;
         align-items: stretch;
         row-gap: 0;
     }
@@ -1208,9 +1222,12 @@ html[lang="es"] .idioma [data-set-lang="es"] {
     .fixar-projetos .projeto-midia { min-height: 0; max-height: none; }
 }
 
-/* Telas mais baixas: o cartão enxuga para caber inteiro */
-@media (max-height: 880px) {
+/* Telas mais baixas: o cartão enxuga para caber inteiro e a capa
+   continua grande (os destaques seguem na janela de detalhes) */
+@media (max-height: 980px) {
     .fixar-projetos .projeto-destaques { display: none; }
+}
+@media (max-height: 880px) {
     .fixar-projetos .projetos-intro { font-size: 14px; margin-top: 6px; }
 }
 @media (max-height: 780px) {
@@ -1218,16 +1235,9 @@ html[lang="es"] .idioma [data-set-lang="es"] {
     .fixar-projetos .projetos-intro { display: none; }
     .fixar-projetos .projetos-grupos { margin-top: 12px; }
     .fixar-projetos .projeto-desc { -webkit-line-clamp: 3; line-clamp: 3; margin: 10px 0 14px; }
-    .fixar-projetos .projeto-tec ul { display: flex; flex-wrap: wrap; gap: 6px; }
-    .fixar-projetos .projeto-tec li {
-        flex-direction: row;
-        gap: 6px;
-        padding: 4px 9px 4px 7px;
-        border: 1px solid var(--linha);
-        border-radius: 999px;
-        font-size: 11px;
-    }
-    .fixar-projetos .projeto-tec svg { width: 15px; height: 15px; }
+    .fixar-projetos .projeto-tec li { padding: 4px 9px 4px 7px; font-size: 11px; }
+    .fixar-projetos .projeto-tec .rotulo { display: none; }
+    .fixar-projetos .projeto-tec { padding-top: 14px; }
     .fixar-projetos .grupo p:not(.grupo-total) { font-size: 14px; }
 }
 
@@ -1786,6 +1796,9 @@ html:not(.js) .foto-reserva {
 
     .contato-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .contato-assinatura { grid-column: 1 / -1; text-align: left; }
+
+    /* Como eu trabalho: título numa linha, texto embaixo */
+    .processo-topo { flex-direction: column; align-items: flex-start; }
 }
 
 @media (max-width: 760px) {
@@ -1851,7 +1864,7 @@ html:not(.js) .foto-reserva {
         grid-row: 1 / span 3;
     }
 
-    /* Projetos: cabeçalho empilhado, contador embaixo do título */
+    /* Projetos: cabeçalho empilhado, barra e setas embaixo do título */
     .projetos-topo { flex-direction: column; align-items: flex-start; }
     .projetos-controles { width: 100%; padding-bottom: 0; }
     .projetos-barra { flex: 1; }
@@ -1868,12 +1881,19 @@ html:not(.js) .foto-reserva {
     .trilha { gap: 14px; }
     .projeto-desc { -webkit-line-clamp: 5; line-clamp: 5; }
 
-    .dialogo-caixa { grid-template-columns: 1fr; overflow-y: auto; }
-    .dialogo-midia { min-height: 0; }
-    .dialogo-midia video { max-height: 46svh; }
+    /* Uma coluna: vídeo em cima, texto embaixo, e a janela toda rola.
+       O vídeo tem altura própria (pela proporção dele); com height: 100%
+       a grade o espremia a ~2px e ele cobria o título. */
+    .dialogo-caixa { grid-template-columns: 1fr; align-content: start; overflow-y: auto; }
+    .dialogo-midia { min-height: auto; }
+    .dialogo-midia video { height: auto; max-height: 46svh; }
     .dialogo-corpo { max-height: none; overflow: visible; padding: 24px 20px 28px; }
 
-    .processo-topo { flex-direction: column; align-items: flex-start; }
+    /* Títulos gigantes: no celular estreito diminuem junto com a tela
+       para não passar da borda ("CONTACTO", em espanhol, é o mais largo;
+       "MY TECHNOLOGIES", em inglês, o outro) */
+    .tecnologias-titulo { font-size: min(40px, calc((100vw - 2 * var(--margem)) / 8.6)); }
+    .contato-titulo { font-size: min(64px, calc((100vw - 2 * var(--margem)) / 5.9)); }
 
     .pilhas { grid-template-columns: 1fr; }
     .pilha li { width: 74px; font-size: 11.5px; }
@@ -1883,6 +1903,16 @@ html:not(.js) .foto-reserva {
     .logos-faixa img { height: 40px; }
 
     .contato-grade { grid-template-columns: 1fr; gap: 36px; }
+}
+
+/* Celular baixo (iPhone SE, Androids compactos): o texto do Sobre é
+   longo e, no tamanho normal, subia até o corpo do boneco (no tema
+   claro, letra escura em cima da camiseta preta). Fica um pouco menor,
+   mais perto da borda de baixo, e o esmaecido começa mais cedo. */
+@media (max-width: 760px) and (max-height: 800px) {
+    .palavras { font-size: clamp(15px, 4.3vw, 18px); line-height: 1.45; }
+    .sobre-fixo { padding-bottom: 4svh; }
+    .sobre-fixo::before { inset: 24% 0 0; }
 }
 
 /* Celular estreito (menos de ~385px): o nome escrito não cabe junto com
